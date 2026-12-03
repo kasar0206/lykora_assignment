@@ -11,6 +11,9 @@ browser's print-to-PDF; at most 5 pages).
 
 ## Corpus (pinned, stored in `corpus/`, never fetched at runtime)
 
+Five documentation sets: three Python module references (`datetime`, `pathlib`, `dataclasses`),
+Pydantic and FastAPI.
+
 | Set | Version | Files | Source |
 |---|---|---|---|
 | Python standard library | 3.14, CPython tag `v3.14.5` | `python/datetime.rst`, `pathlib.rst`, `dataclasses.rst` | https://github.com/python/cpython/tree/v3.14.5/Doc/library (rendered at https://docs.python.org/3.14/library/) |
@@ -56,8 +59,8 @@ Steps 1–4 need the network once; everything after that runs offline.
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt                          # pinned
+pip install torch --index-url https://download.pytorch.org/whl/cpu                  # step 1: CPU-only torch
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu   # step 2: pinned
 ollama pull qwen2.5:3b                                   # step 3: LLM
 python scripts/download_models.py                        # step 4: embedding model -> models/
 python scripts/check_env.py                              # checks Python, Ollama, both models; CPU benchmark
@@ -159,8 +162,9 @@ The system prefers refusing to guessing. Its one wrong answer (q10, `%U` instead
 verification, and the report (`docs/report.pdf`, section 5) traces it and two refusals through the
 graph. The groundedness review, claim by claim, is in `docs/eval/groundedness_review.md`.
 
-Run-to-run variation: the LLM runs at temperature 0, but Ollama's CPU numerics depend on which
-prompt prefix is cached. As a result, the same grader call can flip between runs. q10's gold chunk was accepted
+Run-to-run variation: the LLM runs at temperature 0, yet the same grader call can flip between runs.
+The most likely cause is that Ollama's CPU numerics depend on which prompt prefix is cached; this is
+inferred, not proven. q10's gold chunk was accepted
 in run 4 (correct answer) and rejected in the final run (wrong answer). Single runs of 20 questions
 therefore move by ±1 answer.
 
@@ -181,7 +185,9 @@ held-out estimate.
 
 ```
 config.yaml               every tunable value
+requirements.txt          pinned dependencies (requirements.in: the direct ones)
 ingest.py / serve.py / evaluate.py   entry points
+corpus/                   pinned documentation sources; SOURCES.md has versions, URLs, licences
 src/ragdoc/
   chunking.py             structure-aware chunker (rst + Markdown): entries, tables, sections
   ingest.py, store.py     index build; FAISS + SQLite/FTS5 store
@@ -198,18 +204,24 @@ docs/graph.md             Mermaid rendering of the compiled graph
 docs/retrieval_ablation.md, docs/grader_calibration.md, docs/verifier_calibration.md
                           measurements behind design choices
 docs/eval/                summary, per-question traces, groundedness review; run*/ = earlier runs
-tests/                    chunking, store, retrieval, graph termination, API contract
+docs/report.pdf           the report (source: docs/report.html)
+scripts/                  environment check, model/corpus download, gold check, ablation and calibration
+tests/                    chunking, store, retrieval, compression, graph termination, API contract
 ```
 
-## AI assistants used
+## AI assistants used, and human review
 
-- **Claude (claude.ai)**: planning. Choosing the stack and the corpus, the phased plan, and
-  discussing the design trade-offs.
-- **Claude Code (Claude Opus)**: implementation. It wrote most of the code under my direction:
-  chunker, index, retrieval, LangGraph workflow, API, evaluation runner and tests. It also ran the
-  ablation and calibration experiments, drafted this README and the report, and, at my request,
-  carried out the claim-by-claim groundedness review (`docs/eval/groundedness_review.md`), which
-  was then **checked by the author**.
+| Assistant | Used for |
+|---|---|
+| **Claude (claude.ai)** | Planning: choosing the stack and the corpus, the phased plan, discussing design trade-offs. |
+| **Claude Code (Claude Opus)** | Implementation, under my direction: chunker, index, retrieval, LangGraph workflow, API, evaluation runner and tests. It also ran the ablation and calibration experiments, drafted this README and the report, and, at my request, did a first pass of the claim-by-claim groundedness review. |
 
-I reviewed the code and the experiment outputs, and manually checked the groundedness review
-against the cited passages (checked by author).
+Human review (by the author):
+
+| Item | Review |
+|---|---|
+| Code (`src/`, entry points, tests) | Reviewed by the author; I can explain every part of it. |
+| Corpus and `questions.jsonl` | Gold answers and quotes checked by the author against the pinned documentation; `scripts/verify_gold.py` additionally confirms every gold quote occurs verbatim in the corpus. |
+| Design choices and experiment outputs (ablation, calibrations, evaluation runs) | Reviewed by the author. |
+| Groundedness review (`docs/eval/groundedness_review.md`) | First pass by Claude Code; **checked manually by the author** against the cited passages. |
+| README and report | Drafted by Claude Code; **reviewed and approved by the author**. |

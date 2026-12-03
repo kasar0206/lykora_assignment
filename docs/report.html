@@ -197,9 +197,9 @@ hardest on tables. The table rows survive chunking and retrieval (4/4), but only
 (q02, q08, q12, q13: a retrieved passage that answers was judged “no”), 2 are the multi-document questions, and the seventh is q07: the grader accepted a code example that only hints at
 the answer, word support rejected the answer (0.43), and the regeneration came back empty, so the result was
 <code>refused_unverified</code>. The median meets the 20 s target. Refusals are the slow path, because the retry costs
-about 6 grader calls at ~3.5 s each. <b>Run-to-run variation:</b> the LLM runs at temperature 0, but llama.cpp’s CPU
-numerics depend on which prompt prefix is cached. The same grader call therefore flipped between run 4 and the final run
-(q10’s gold chunk: accepted, then rejected), so single 20-question runs move by about ±1 answer.</p>
+about 6 grader calls at ~3.5 s each. <b>Run-to-run variation:</b> the LLM runs at temperature 0, yet the same grader call flipped between run 4 and the final run
+(q10’s gold chunk: accepted, then rejected). The most likely cause, which is inferred rather than proven, is that llama.cpp’s CPU
+numerics depend on which prompt prefix is cached. Single 20-question runs therefore move by about ±1 answer.</p>
 
 <h3>Three failures, traced through the graph (final run)</h3>
 <p><b>q10: wrong answer passes verification.</b> <i>“Which strftime format directive gives the ISO 8601 week number, and which
