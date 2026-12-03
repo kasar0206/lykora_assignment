@@ -118,31 +118,38 @@ class IndexStore:
 
     # ---- retrieval primitives ------------------------------------------------------
     def dense_search(self, query_vec: np.ndarray, k: int) -> list[Hit]:
+        """Top-k chunks by best entry similarity. Widens the entry search until k distinct chunks are found."""
+        query = np.ascontiguousarray(query_vec.reshape(1, -1), dtype=np.float32)
         raw_k = min(self._faiss.ntotal, max(k * 4, k))
-        scores, ids = self._faiss.search(np.ascontiguousarray(query_vec.reshape(1, -1), dtype=np.float32), raw_k)
-        entry_ids = [int(i) for i in ids[0] if i >= 0]
-        owner = self._entry_owners(entry_ids)
-        best: dict[str, float] = {}
-        for eid, score in zip(ids[0], scores[0]):
-            if eid < 0:
-                continue
-            cid = owner[int(eid)]
-            best[cid] = max(best.get(cid, -1e9), float(score))
-        return [Hit(c, s) for c, s in sorted(best.items(), key=lambda kv: -kv[1])[:k]]
+        while True:
+            scores, ids = self._faiss.search(query, raw_k)
+            owner = self._entry_owners([int(i) for i in ids[0] if i >= 0])
+            best: dict[str, float] = {}
+            for eid, score in zip(ids[0], scores[0]):
+                if eid >= 0:
+                    cid = owner[int(eid)]
+                    best[cid] = max(best.get(cid, -1e9), float(score))
+            if len(best) >= k or raw_k >= self._faiss.ntotal:
+                return [Hit(c, s) for c, s in sorted(best.items(), key=lambda kv: -kv[1])[:k]]
+            raw_k = min(self._faiss.ntotal, raw_k * 2)
 
     def bm25_search(self, question: str, k: int) -> list[Hit]:
         query = fts_query(question)
         if not query:
             return []
-        rows = self._con.execute(
-            "SELECT rowid, bm25(entries_fts) AS score FROM entries_fts WHERE entries_fts MATCH ? "
-            "ORDER BY score LIMIT ?", (query, max(k * 4, k))).fetchall()
-        owner = self._entry_owners([int(r["rowid"]) for r in rows])
-        best: dict[str, float] = {}
-        for r in rows:
-            cid = owner[int(r["rowid"])]
-            best[cid] = max(best.get(cid, -1e9), -float(r["score"]))
-        return [Hit(c, s) for c, s in sorted(best.items(), key=lambda kv: -kv[1])[:k]]
+        limit = max(k * 4, k)
+        while True:
+            rows = self._con.execute(
+                "SELECT rowid, bm25(entries_fts) AS score FROM entries_fts WHERE entries_fts MATCH ? "
+                "ORDER BY score LIMIT ?", (query, limit)).fetchall()
+            owner = self._entry_owners([int(r["rowid"]) for r in rows])
+            best: dict[str, float] = {}
+            for r in rows:
+                cid = owner[int(r["rowid"])]
+                best[cid] = max(best.get(cid, -1e9), -float(r["score"]))
+            if len(best) >= k or len(rows) < limit:
+                return [Hit(c, s) for c, s in sorted(best.items(), key=lambda kv: -kv[1])[:k]]
+            limit *= 2
 
     def _entry_owners(self, entry_ids: list[int]) -> dict[int, str]:
         if not entry_ids:

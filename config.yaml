@@ -52,6 +52,8 @@ corpus:
       url_template: "https://fastapi.tiangolo.com/tutorial/{stem}/"
 
 retrieval:
+  mode: hybrid               # dense | bm25 | hybrid
+  candidate_depth: 30        # candidates taken from each retriever before fusion
   top_k: 8
   retained_k: 3
   dense_weight: 1.0

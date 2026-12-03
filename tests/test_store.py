@@ -39,3 +39,11 @@ def test_dense_search_returns_ranked_unique_chunks(store):
 def test_fts_query_is_safe():
     assert fts_query('what is "x" AND (y)?') == '"what" OR "is" OR "AND"'
     assert fts_query("?!") == ""
+
+
+def test_dense_and_bm25_return_k_distinct_chunks_despite_row_views(store):
+    from conftest import HashingEmbedder
+
+    q = "os.path.basename pathlib equivalent"
+    assert len(store.dense_search(HashingEmbedder().embed_query(q), 8)) == 8
+    assert len(store.bm25_search(q, 8)) == 8

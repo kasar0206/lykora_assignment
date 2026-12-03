@@ -60,6 +60,8 @@ class CorpusConfig(BaseModel):
 
 
 class RetrievalConfig(BaseModel):
+    mode: str
+    candidate_depth: int
     top_k: int
     retained_k: int
     dense_weight: float
