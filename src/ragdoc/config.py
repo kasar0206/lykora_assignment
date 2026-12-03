@@ -41,7 +41,22 @@ class PathsConfig(BaseModel):
 
 class ChunkingConfig(BaseModel):
     max_chars: int
+    min_chars: int
     table_max_rows_per_chunk: int
+    table_intro_max_chars: int
+    index_table_rows: bool
+
+
+class CorpusSet(BaseModel):
+    name: str
+    dir: str
+    version: str
+    url_template: str
+    url_overrides: dict[str, str] = {}
+
+
+class CorpusConfig(BaseModel):
+    sets: list[CorpusSet]
 
 
 class RetrievalConfig(BaseModel):
@@ -67,6 +82,7 @@ class Config(BaseModel):
     embeddings: EmbeddingConfig
     paths: PathsConfig
     chunking: ChunkingConfig
+    corpus: CorpusConfig
     retrieval: RetrievalConfig
     graph: GraphConfig
     api: ApiConfig

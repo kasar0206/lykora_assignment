@@ -29,7 +29,27 @@ paths:
 
 chunking:
   max_chars: 1800
+  min_chars: 40
   table_max_rows_per_chunk: 25
+  table_intro_max_chars: 300
+  index_table_rows: true       # also index every table row separately (rows point to their table chunk)
+
+corpus:
+  sets:
+    - name: python
+      dir: python
+      version: "Python 3.14 (CPython tag v3.14.5)"
+      url_template: "https://docs.python.org/3.14/library/{stem}.html"
+    - name: pydantic
+      dir: pydantic
+      version: "Pydantic v2.14.4"
+      url_template: "https://docs.pydantic.dev/latest/concepts/{stem}/"
+      url_overrides:
+        migration: "https://docs.pydantic.dev/latest/migration/"
+    - name: fastapi
+      dir: fastapi
+      version: "FastAPI 0.165.0"
+      url_template: "https://fastapi.tiangolo.com/tutorial/{stem}/"
 
 retrieval:
   top_k: 8
