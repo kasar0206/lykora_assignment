@@ -153,7 +153,22 @@ not used. <b>Known gap:</b> the checks test support, not meaning. An answer that
 <h2>5. Results</h2>
 <p>20 questions written before the graph: 9 single-passage, 4 table lookups, 2 multi-document, 1 version-dependent and 4
 unanswerable. Each has a gold answer and gold quotes, matched to chunks by normalised substring. The same questions
-guided the tuning below, so these are development-set numbers, not a held-out estimate.</p>
+guided the tuning below, so these are development-set numbers, not a held-out estimate. The final run was made with
+the network disconnected.</p>
+<p><b>Retrieval per category.</b> A gold passage counts as found when its quote, after normalising whitespace and
+markup, is a substring of a chunk from the same document. The chunker is tested never to split a gold quote, so
+chunk boundaries cannot hide a hit. <i>k</i> = 8 on the first attempt; the retry widens the search to 12.
+“Retained” means the passage that passed the sufficiency grader.</p>
+<table>
+<tr><th>Category</th><th>n</th><th>hit@8 (first attempt)</th><th>hit after retry (k = 12)</th><th>gold in <code>retained</code></th><th>all gold passages in <code>retained</code></th></tr>
+<tr><td>single_passage</td><td>9</td><td>9/9</td><td>9/9</td><td>6/9</td><td>6/9</td></tr>
+<tr><td>table_lookup</td><td>4</td><td>4/4</td><td>4/4</td><td>1/4</td><td>1/4</td></tr>
+<tr><td>multi_document</td><td>2</td><td>1/2</td><td>2/2</td><td>0/2</td><td>0/2</td></tr>
+<tr><td>version_dependent</td><td>1</td><td>1/1</td><td>1/1</td><td>1/1</td><td>1/1</td></tr>
+<tr><td><b>all answerable</b></td><td>16</td><td><b>15/16</b></td><td><b>16/16</b></td><td><b>8/16</b></td><td>8/16</td></tr>
+</table>
+<p>Retrieval is not the bottleneck: every gold passage is retrieved. Half are then lost at the 3B grader, which is
+hardest on tables. The table rows survive chunking and retrieval (4/4), but only 1 of the 4 table chunks was accepted.</p>
 <div class="two">
 <div>
 <table>
@@ -241,7 +256,7 @@ from the model’s own memory, which is what the hard check targets. The one fai
 passage (q10, above): the claim names real things from the passage and joins them wrongly. That is the case the soft checks
 were measured to miss (6/9 wrong answers rejected).</p>
 
-<h2>6. Running locally: costs and what a GPU would change</h2>
+<h2>6. Running locally: costs, and what a GPU or two more weeks would change</h2>
 <ul>
 <li><b>Latency is LLM-bound and scales with prompt tokens.</b> Retrieval takes ~50 ms. Across runs 4 and final, a grader call took a median of ~3.5 s,
 generation ~12 s (9–21 s) and the LLM verdict ~3 s. Hence one passage per call, compression to 450 characters,
@@ -250,11 +265,30 @@ generation ~12 s (9–21 s) and the LLM verdict ~3 s. Hence one passage per call
 most errors are the 3B grader saying “no” to a passage that answers, or the generator misreading one. That is
 why grading and verification are layered.</li>
 <li><b>Serial service.</b> One CPU model means one query at a time. The API runs the graph in a worker thread behind a
-lock, with a 75 s timeout that returns 504 rather than hanging, and returns 503 when Ollama or the model is missing.</li>
+lock, with a 75 s timeout that returns 504 rather than hanging, and returns 503 when Ollama or the model is missing.
+Only the two required endpoints are implemented. FastAPI’s generated <code>/docs</code> and <code>/openapi.json</code> are
+left on as read-only API documentation for reviewers: they expose no data and no model, and can be switched off with
+one constructor argument.</li>
 <li><b>With a GPU</b> (e.g. a 7–8B model on a 16 GB card) prompt processing becomes ~100× faster and decoding ~10×. That
 would allow grading all candidates in one batch instead of stopping at the first, keeping several retained passages for
 multi-document questions, a larger model as grader and verifier (the measured weak links), an LLM query rewrite and an
 entailment-style verifier. All of these are config or prompt changes behind the existing interfaces, not a redesign.</li>
+<li><b>With two more weeks</b>, in order of measured impact:
+<ol>
+<li><b>A held-out question set</b> of about 60 questions written after the design was frozen. The current 20 were also
+used for tuning, and single runs move by ±1 answer.</li>
+<li><b>Grader recall:</b> an extractive grader that copies the answering sentence and accepts only when the copy occurs
+in the passage. Also, grading all three candidates instead of stopping at the first “yes”, keeping the best. These
+target the 8/16 retained rate.</li>
+<li><b>Multi-document questions:</b> split a question into one sub-question per library, retrieve and grade each,
+and generate from one passage per sub-question.</li>
+<li><b>Verification:</b> stop exempting numbers and identifiers that appear in the question (fixes q10, measured
+above), and add a “does the answer address the question?” check for incomplete answers.</li>
+<li><b>Determinism:</b> disable prompt-cache reuse in evaluation runs, or average three runs, so that reported numbers
+do not depend on cache state.</li>
+<li><b>A cross-encoder reranker</b> (e.g. bge-reranker-base) before the grader, so near-identical entries are ordered
+better and the grader sees fewer wrong neighbours. Its CPU cost would have to be measured.</li>
+</ol></li>
 </ul>
 
 </body>

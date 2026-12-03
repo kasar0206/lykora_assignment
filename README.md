@@ -51,7 +51,8 @@ GPU): see the Results section below and `docs/eval/summary.md`.
 
 ## Setup
 
-Python 3.10+ (developed on 3.12). Steps 1–4 need the network once; everything after that runs offline.
+Python **3.12** (developed and tested on 3.12; the pinned `numpy` and `scipy` versions require 3.12 or later).
+Steps 1–4 need the network once; everything after that runs offline.
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
@@ -73,7 +74,8 @@ limit). On a machine with network, run steps 1–4 once, then copy to the offlin
   then `pip install --no-index --find-links wheels -r requirements.txt`.
 
 At runtime the embedder sets `HF_HUB_OFFLINE=1`, the LLM is only reached at `localhost:11434`, and
-nothing reads from the internet.
+nothing reads from the internet. The final evaluation run reported below was made with the network
+disconnected.
 
 ## The three commands
 
@@ -136,7 +138,7 @@ slower.
 Full run: `results.jsonl`, `docs/eval/summary.md` (per-question table), `docs/eval/traces.jsonl`
 (node-by-node traces). Earlier runs, kept to show what each change did, are in `docs/eval/run*/`.
 
-Final run (the current files):
+Final run (the current files; made offline, with the network disconnected):
 
 | | value |
 |---|---|
