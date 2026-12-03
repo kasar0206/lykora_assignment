@@ -206,6 +206,8 @@ tests/                    chunking, store, retrieval, graph termination, API con
 - **Claude Code (Claude Opus)**: implementation. It wrote most of the code under my direction:
   chunker, index, retrieval, LangGraph workflow, API, evaluation runner and tests. It also ran the
   ablation and calibration experiments, drafted this README and the report, and, at my request,
-  carried out the claim-by-claim groundedness review (`docs/eval/groundedness_review.md`).
+  carried out the claim-by-claim groundedness review (`docs/eval/groundedness_review.md`), which
+  was then **checked by the author**.
 
-I reviewed the code, the experiment outputs and the groundedness review.
+I reviewed the code and the experiment outputs, and manually checked the groundedness review
+against the cited passages (checked by author).
