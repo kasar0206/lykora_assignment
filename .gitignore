@@ -5,3 +5,7 @@ models/
 index/
 .env
 .DS_Store
+logs/
+.pytest_cache/
+# the assessment brief must not be published with the submission
+GenAI_Test_Document*.pdf

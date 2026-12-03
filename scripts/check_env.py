@@ -82,7 +82,7 @@ def bench_llm() -> None:
             "num_thread": cfg.num_thread,
             "num_gpu": cfg.num_gpu,
             "num_ctx": cfg.num_ctx,
-            "num_predict": cfg.max_tokens,
+            "num_predict": cfg.max_tokens.answer,
             "temperature": cfg.temperature,
         },
     }

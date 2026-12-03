@@ -6,6 +6,7 @@ Providers:
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Protocol
 
@@ -24,6 +25,9 @@ class Embedder(Protocol):
 
 class SentenceTransformerEmbedder:
     def __init__(self, cfg: EmbeddingConfig) -> None:
+        # The model is loaded from a local folder; forbid any Hugging Face Hub call at runtime.
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
         from sentence_transformers import SentenceTransformer
 
         path = Path(cfg.local_dir)

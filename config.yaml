@@ -8,9 +8,13 @@ llm:
   num_thread: 4                # mimic the 4-core target server
   num_gpu: 0                   # CPU only: all reported numbers come from CPU runs
   num_ctx: 2048
-  max_tokens: 120
   temperature: 0.0
+  keep_alive: 1h               # keep the model resident between requests (a cold load costs ~20 s)
   request_timeout_s: 60
+  max_tokens:                  # generation caps per task: CPU decoding is ~9 tok/s, so every token is latency
+    grade: 64
+    answer: 128
+    verify: 64
 
 embeddings:
   provider: sentence_transformers
@@ -26,6 +30,7 @@ paths:
   questions_file: questions.jsonl
   results_file: results.jsonl
   graph_mermaid: docs/graph.mmd
+  trace_log: logs/traces.jsonl   # per-request node trace written by the API
 
 chunking:
   max_chars: 1800
@@ -54,16 +59,24 @@ corpus:
 retrieval:
   mode: hybrid               # dense | bm25 | hybrid
   candidate_depth: 30        # candidates taken from each retriever before fusion
-  top_k: 8
-  retained_k: 3
+  top_k: 8                   # candidates retrieved per attempt (the `retrieved` list)
+  retained_k: 3              # grading window: passages shown to the grader per attempt, and the most retained
   dense_weight: 1.0
   bm25_weight: 1.0
   rrf_k: 60
+  widen_step: 4              # each corrective retry retrieves this many more candidates
+  passage_chars: 700         # per-passage budget in LLM prompts; longer chunks are compressed around the query
+  min_dense_score: 0.55      # if no new candidate reaches this similarity, the grader rejects without an LLM call
 
 graph:
-  max_retrieval_retries: 2
-  max_regenerations: 1
+  max_retrieval_retries: 2   # corrective loops (rewrite + widen + re-grade) before refusing
+  max_regenerations: 1       # regenerations after a failed verification before refusing
+  llm_verify: true           # run the LLM support check after the deterministic checks
+  time_budget_s: 50          # soft deadline: no new corrective loop starts after this
+  min_time_for_retry_s: 15   # ...or when less than this remains (a loop costs ~10-20 s on CPU)
 
 api:
+  host: 127.0.0.1
+  port: 8000
   max_question_chars: 500
-  request_timeout_s: 45
+  request_timeout_s: 75      # hard backstop above the soft time budget
