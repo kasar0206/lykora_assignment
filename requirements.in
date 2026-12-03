@@ -1,0 +1,15 @@
+# Install CPU torch first (see README):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# After a successful install, run `pip freeze > requirements.txt` to pin.
+langgraph
+fastapi
+uvicorn
+pydantic>=2
+pyyaml
+httpx
+sentence-transformers
+faiss-cpu
+numpy
+beautifulsoup4
+lxml
+psutil
