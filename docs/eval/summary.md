@@ -10,48 +10,49 @@ A gold passage is matched to a chunk when its normalised quote is a substring of
 | category | n | hit@8 | hit@all retrieved | in retained | all gold in retained | gold text kept in LLM view |
 |---|---|---|---|---|---|---|
 | single_passage | 9 | 9/9 (100%) | 9/9 (100%) | 6/9 (67%) | 6/9 (67%) | 6/9 (67%) |
-| table_lookup | 4 | 4/4 (100%) | 4/4 (100%) | 2/4 (50%) | 2/4 (50%) | 2/4 (50%) |
+| table_lookup | 4 | 4/4 (100%) | 4/4 (100%) | 1/4 (25%) | 1/4 (25%) | 1/4 (25%) |
 | multi_document | 2 | 1/2 (50%) | 2/2 (100%) | 0/2 (0%) | 0/2 (0%) | 0/2 (0%) |
 | version_dependent | 1 | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
-| **all answerable** | 16 | 15/16 (94%) | 16/16 (100%) | 9/16 (56%) | 9/16 (56%) | 9/16 (56%) |
+| **all answerable** | 16 | 15/16 (94%) | 16/16 (100%) | 8/16 (50%) | 8/16 (50%) | 8/16 (50%) |
 
 "gold text kept in LLM view": a retained gold chunk whose gold quote survived query-focused compression to 450 characters, i.e. the model could actually read it.
 
 ## Refusal behaviour
 
 - Unanswerable questions refused: **4/4 (100%)**
-- Answerable questions wrongly refused: **6/16 (38%)**
-- Answers delivered: 10 (10 verified, 0 delivered with the failed verification disclosed)
+- Answerable questions wrongly refused: **7/16 (44%)**
+- Answers delivered: 9 (9 verified, 0 delivered with the failed verification disclosed)
 
 | id | category | refused | termination | verified | retries | latency s |
 |---|---|---|---|---|---|---|
-| q01 | single_passage | False | answered | True | 0 | 18.45 |
-| q02 | single_passage | True | retry_limit | None | 1 | 26.8 |
-| q03 | single_passage | False | answered | True | 0 | 18.07 |
-| q04 | single_passage | False | answered | True | 0 | 19.24 |
-| q05 | single_passage | False | answered | True | 0 | 15.36 |
-| q06 | single_passage | False | answered | True | 1 | 27.52 |
-| q07 | single_passage | False | answered | True | 0 | 24.37 |
-| q08 | single_passage | True | retry_limit | None | 1 | 24.73 |
-| q09 | single_passage | False | answered | True | 0 | 20.18 |
-| q10 | table_lookup | False | answered | True | 0 | 21.82 |
-| q11 | table_lookup | False | answered | True | 0 | 19.47 |
-| q12 | table_lookup | True | retry_limit | None | 1 | 21.03 |
-| q13 | table_lookup | True | retry_limit | None | 1 | 23.83 |
-| q14 | multi_document | True | retry_limit | None | 1 | 20.38 |
-| q15 | multi_document | True | retry_limit | None | 1 | 13.18 |
-| q16 | version_dependent | False | answered | True | 1 | 29.4 |
-| q17 | unanswerable | True | retry_limit | None | 1 | 17.09 |
-| q18 | unanswerable | True | retry_limit | None | 1 | 18.54 |
-| q19 | unanswerable | True | retry_limit | None | 1 | 13.51 |
-| q20 | unanswerable | True | retry_limit | None | 1 | 19.79 |
+| q01 | single_passage | False | answered | True | 0 | 13.78 |
+| q02 | single_passage | True | retry_limit | None | 1 | 22.96 |
+| q03 | single_passage | False | answered | True | 0 | 11.77 |
+| q04 | single_passage | False | answered | True | 0 | 15.86 |
+| q05 | single_passage | False | answered | True | 0 | 12.24 |
+| q06 | single_passage | False | answered | True | 1 | 30.25 |
+| q07 | single_passage | True | refused_unverified | False | 1 | 39.56 |
+| q08 | single_passage | True | retry_limit | None | 1 | 16.58 |
+| q09 | single_passage | False | answered | True | 0 | 15.95 |
+| q10 | table_lookup | False | answered | True | 0 | 25.07 |
+| q11 | table_lookup | False | answered | True | 0 | 15.72 |
+| q12 | table_lookup | True | retry_limit | None | 1 | 18.75 |
+| q13 | table_lookup | True | retry_limit | None | 1 | 22.02 |
+| q14 | multi_document | True | retry_limit | None | 1 | 19.08 |
+| q15 | multi_document | True | retry_limit | None | 1 | 18.04 |
+| q16 | version_dependent | False | answered | True | 1 | 24.98 |
+| q17 | unanswerable | True | retry_limit | None | 1 | 16.87 |
+| q18 | unanswerable | True | retry_limit | None | 1 | 17.18 |
+| q19 | unanswerable | True | retry_limit | None | 1 | 14.94 |
+| q20 | unanswerable | True | retry_limit | None | 1 | 19.81 |
 
 ## Terminations
 
-- `answered`: 10
 - `retry_limit`: 10
+- `answered`: 9
+- `refused_unverified`: 1
 
 ## Latency (wall clock per question, warm model)
 
-- median **20.0 s**, p95 **27.5 s**, min 13.2 s, max 29.4 s over 20 questions
-- median for answered questions: 19.8 s
+- median **17.6 s**, p95 **30.2 s**, min 11.8 s, max 39.6 s over 20 questions
+- median for answered questions: 15.9 s

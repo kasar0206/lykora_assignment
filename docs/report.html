@@ -147,7 +147,8 @@ memory rather than read from the passage. It never rejected a correct answer, so
 are right about two times in three, so a soft failure is disclosed rather than turned into a refusal. A variant
 asking the LLM separately about contradiction rejected 9/9 wrong answers but accepted only 2/9 correct ones, so it was
 not used. <b>Known gap:</b> the checks test support, not meaning. An answer that negates its passage (run 2:
-“does not call”) or answers only part of the question (§5, q07) can pass both word support and the 3B verdict.</p>
+“does not call”) or answers only part of the question can pass both word support and the 3B verdict; §5 traces a wrong answer
+(q10) that passed all three checks.</p>
 
 <h2>5. Results</h2>
 <p>20 questions written before the graph: 9 single-passage, 4 table lookups, 2 multi-document, 1 version-dependent and 4
@@ -156,13 +157,14 @@ guided the tuning below, so these are development-set numbers, not a held-out es
 <div class="two">
 <div>
 <table>
-<tr><th>Run 4 (current <code>results.jsonl</code>)</th><th>value</th></tr>
+<tr><th>Final run (current <code>results.jsonl</code>)</th><th>value</th></tr>
 <tr><td>unanswerable refused</td><td><b>4/4</b></td></tr>
-<tr><td>answerable answered (all verified)</td><td><b>10/16</b></td></tr>
+<tr><td>answerable answered (all verified)</td><td><b>9/16</b>: 8 correct, 1 wrong</td></tr>
+<tr><td>claims supported by the cited passage</td><td><b>14/16</b></td></tr>
 <tr><td>gold retrieved, first attempt top 8 / after retry</td><td>15/16 / 16/16</td></tr>
-<tr><td>gold passage retained by the grader</td><td>9/16</td></tr>
-<tr><td>latency median / p95 / max (warm)</td><td><b>20.0</b> / 27.5 / 29.4 s</td></tr>
-<tr><td>terminations</td><td>10 answered, 10 retry_limit</td></tr>
+<tr><td>gold passage retained by the grader</td><td>8/16</td></tr>
+<tr><td>latency median / p95 / max (warm)</td><td><b>17.6</b> / 30.2 / 39.6 s</td></tr>
+<tr><td>terminations</td><td>9 answered, 10 retry_limit, 1 refused_unverified</td></tr>
 </table>
 </div>
 <div>
@@ -172,57 +174,77 @@ guided the tuning below, so these are development-set numbers, not a held-out es
 <tr><td>2</td><td>per-passage grader, widen-only retry, hard/soft verify</td><td>8/16</td><td>28.5 s</td></tr>
 <tr><td>3</td><td>quote-first answer, calibrated grader layout</td><td>9/16</td><td>21.8 s</td></tr>
 <tr><td>4</td><td>stemmed compression, quote-safe passage view</td><td>10/16</td><td>20.0 s</td></tr>
+<tr><td>final</td><td>same code as run 4, clean re-run</td><td>9/16</td><td>17.6 s</td></tr>
 </table>
 </div>
 </div>
-<p>All 6 wrong refusals happened at the grader; verification refused nothing in run 4. No unanswerable question
-reached generation. The latency target of a median under 20 s is met only at the boundary (20.0 s). Refusals
-are the slow path, because they take the retry: about 6 grader calls at ~3.4 s each.</p>
+<p>No unanswerable question reached generation. Of the 7 wrongly refused answerable questions, 4 failed at the grader
+(q02, q08, q12, q13: a retrieved passage that answers was judged “no”), 2 are the multi-document questions, and the seventh is q07: the grader accepted a code example that only hints at
+the answer, word support rejected the answer (0.43), and the regeneration came back empty, so the result was
+<code>refused_unverified</code>. The median meets the 20 s target. Refusals are the slow path, because the retry costs
+about 6 grader calls at ~3.5 s each. <b>Run-to-run variation:</b> the LLM runs at temperature 0, but llama.cpp’s CPU
+numerics depend on which prompt prefix is cached. The same grader call therefore flipped between run 4 and the final run
+(q10’s gold chunk: accepted, then rejected), so single 20-question runs move by about ±1 answer.</p>
 
-<h3>Three failures, traced through the graph</h3>
+<h3>Three failures, traced through the graph (final run)</h3>
+<p><b>q10: wrong answer passes verification.</b> <i>“Which strftime format directive gives the ISO 8601 week number, and which
+week is week 01?”</i> <code>retrieve</code> (52 ms) put the gold table chunk <code>python.datetime.142</code> (<code>%G %u %V</code>) at
+rank 1. <code>grade</code> judged it <code>false</code> (1.0 s); in run 4 the identical call said <code>true</code>. It then accepted
+rank 2, <code>python.datetime.140</code>, the C89 part of the same table with <code>%U</code> and <code>%W</code>. <code>generate</code>
+(15.9 s) quoted the <code>%U</code> row correctly and then answered “<code>%U</code> gives the ISO 8601 week number”. <code>verify</code>
+passed all three checks:</p>
+<ul>
+<li>hard check: <code>%U</code> is in the passage, and “8601” is exempt because it appears in the question;</li>
+<li>word support 1.0;</li>
+<li>LLM verdict <code>true</code> (3.6 s).</li>
+</ul>
+<p>Result: <code>answered</code> after 25.1 s, and wrong. The gap is the exemption. It exists so that restating the question
+is not flagged, but here it let the answer attach the question’s “ISO 8601” to a directive the passage never links it to.
+<i>Fix:</i> exempt only plain words from the question, not numbers or identifiers. Measured on every delivered answer of runs 3, 4 and final, this
+flags q10 (“8601” is not in <code>datetime.140</code>) and no correct answer; it was not applied after the final run.</p>
 <p><b>q02: grader false negative leads to a wrong refusal.</b> <i>“What error does Path.mkdir() raise if a parent directory is
-missing and I didn’t pass parents=True?”</i> <code>retrieve</code> (49 ms) put the gold entry <code>python.pathlib.077</code> at
+missing and I didn’t pass parents=True?”</i> <code>retrieve</code> (50 ms) put the gold entry <code>python.pathlib.077</code> at
 rank 1 (dense 0.84). <code>grade</code> showed it with the gold sentence intact (“If parents is false (the default), a missing
-parent raises FileNotFoundError.”, 268 prompt tokens) and the model answered <code>false</code>; the next two passages also
-got <code>false</code> (13.6 s in total). <code>route_after_grade</code> took <code>retry</code> (0 &lt; 1 retries, time left);
-<code>rewrite</code> widened to 12. The three unseen passages were all <code>false</code> (13.1 s), <code>exhausted</code>,
-<code>refuse</code> → <code>retry_limit</code> after 26.8 s. The refusal behaved as designed: it names the 6 sections
-examined. The failure is the 3B judge. A more lenient wording was measured and did not help: gold “yes” went from 7/13 to 6/13,
-and non-gold “yes” from 7/35 to 10/35 (<code>docs/grader_calibration.md</code>, round 3).
-<i>Fix:</i> a stronger grader model, or ask the grader to copy the sentence that answers and accept when that copy
-occurs in the passage. Extraction was the most accurate grader in round 1 but cost ~2× per call; a GPU removes that
+parent raises FileNotFoundError.”, 268 prompt tokens), and the model answered <code>false</code>; so did the next two (11.7 s). <code>route_after_grade</code> took <code>retry</code>
+(0 &lt; 1 retries, time left), and <code>rewrite</code> widened retrieval to 12. The three unseen passages were all <code>false</code> (11.1 s), so the route was <code>exhausted</code> → <code>refuse</code> → <code>retry_limit</code>, after 23.0 s.
+The refusal worked as designed and names the 6 sections examined; the failure is the 3B judge. A more lenient wording
+was measured and did not help: gold “yes” went from 7/13 to 6/13, and non-gold “yes” from 7/35 to 10/35 (<code>docs/grader_calibration.md</code>, round 3).
+<i>Fix:</i> a stronger grader model, or have the grader copy the sentence that answers and accept only when the copy occurs
+in the passage. Extraction was the most accurate grader in round 1 but cost ~2× per call; a GPU removes that
 objection.</p>
-<p><b>q07: partly correct answer passes verification.</b> <i>“Why does datetime.strptime() raise an error when I parse '02-29'
-with no year?”</i> The gold passage <code>python.datetime.144</code> (“…the default year of 1900 is not a leap year”) was
-retrieved at rank 4. The grader stops at the first “yes” among 3, and it said yes at rank 2 to <code>python.datetime.065</code>,
-a code example commented “Avoids leap year bug”. Generation quoted the example and answered that including a year avoids
-the error (18.6 s). Verification passed: no unsupported names, word support 0.71 (threshold 0.7), LLM verdict
-<code>true</code> (3.5 s) → <code>answered</code>. Every claim is supported, but it gives the workaround, not the cause that
-was asked for. The checks test <i>support</i>, not <i>completeness</i>. <i>Fix:</i> add “does the answer give what the
-question asks for?” to the one-token verdict (~3 s). The regeneration loop then retries, and the graph needs no new
-edges.</p>
 <p><b>q15: multi-document question meets a one-passage design.</b> <i>“How do I make instances read-only, both for a
 standard-library dataclass and for a Pydantic model?”</i> The first attempt’s top 3 were all Pydantic chunks
-(<code>config.004</code>, <code>migration.014</code>, <code>fields.012</code>), each answering half the question; all three got “no”.
-After <code>rewrite</code> to depth 12 the dataclass gold (<code>python.dataclasses.004</code>) was at rank 10, but a retry
-grades only the next 3 unseen passages (ranks 4–6 of the new list), so it was never shown. The Pydantic gold
-(<code>pydantic.config.001</code>) was not retrieved at all. Result: <code>retry_limit</code> after 16.5 s. Even with a “yes”, the
-generator sees one passage and could answer only half. <i>Fix:</i> split a question that names two libraries into one
-sub-question per document set, and retain one passage per sub-question. That costs a second grading pass and a longer
-generation prompt, roughly +10 s on this CPU, which is why it was left out under the 20 s target.</p>
-<p class="small"><b>Earlier failures fixed along the way</b> (each a single change, verified in the next run): q16 answered
-“does not accept a single dot”. The passage’s <code>("`.`")</code> ended the model’s JSON string early, so passages are now shown with
-single quotes. q04’s answering sentence (“…is also called”) was dropped by compression because “called” ≠ “call”;
-compression now matches word stems. q10’s correct answer cited nothing; one retained passage is now cited by default.</p>
+(<code>config.004</code>, <code>migration.014</code>, <code>fields.012</code>), each answering half the question, and all three got “no”.
+After <code>rewrite</code> to depth 12, the dataclass gold (<code>python.dataclasses.004</code>) was at rank 10. A retry grades only
+the next 3 unseen passages, so it was never shown. The Pydantic gold (<code>pydantic.config.001</code>) was not retrieved at
+all. Result: <code>retry_limit</code> after 18.0 s. Even with a “yes”, the generator sees one passage and could answer only
+half. <i>Fix:</i> split a question that names two libraries into one sub-question per document set, and retain one passage
+per sub-question. That adds a second grading pass and a longer generation prompt, roughly +10 s on this CPU.</p>
+<p class="small"><b>Earlier failures fixed along the way</b> (each a single change, checked in the next run):</p>
+<ul class="small">
+<li>q16 answered “does not accept a single dot”. The passage’s <code>("`.`")</code> ended the model’s JSON string early, so passages are now shown with single quotes.</li>
+<li>q04’s answering sentence (“…is also called”) was dropped by compression because “called” ≠ “call”. Compression now matches word stems.</li>
+<li>q10’s correct answer cited nothing. When only one passage is retained, it is now cited by default.</li>
+</ul>
 
-<h3>Groundedness (manual review)</h3>
-<p><i>To be completed by hand from <code>docs/eval/groundedness_review.md</code>: for each of the 10 delivered answers, the
-claims marked supported / unsupported / wrong against the cited passage, and correctness against the gold answer.</i></p>
+<h3>Groundedness review</h3>
+<p>Each delivered answer of the final run was split into factual claims, and each claim was checked against the full text
+of the passage it cites (<code>docs/eval/groundedness_review.md</code>). At the author’s request, this pass was done by Claude Code and
+then checked by the author.</p>
+<table>
+<tr><th>Delivered answers</th><th>Claims</th><th>Supported (S)</th><th>Unsupported (U)</th><th>Wrong (W)</th><th>Correct vs gold</th></tr>
+<tr><td>9</td><td>16</td><td><b>14 (88%)</b></td><td>0</td><td>2 (both q10)</td><td>8 yes, 0 partly, 1 no</td></tr>
+</table>
+<p>In 8 of the 9 answers every claim is stated in the cited passage. This holds for the table lookup (q11), the
+version-dependent answer (q16, including the pre-3.14 behaviour) and the ordering rule (q09). No answer added a fact
+from the model’s own memory, which is what the hard check targets. The one failure is a misattribution inside a cited
+passage (q10, above): the claim names real things from the passage and joins them wrongly. That is the case the soft checks
+were measured to miss (6/9 wrong answers rejected).</p>
 
 <h2>6. Running locally: costs and what a GPU would change</h2>
 <ul>
-<li><b>Latency is LLM-bound and scales with prompt tokens.</b> Retrieval takes ~50 ms. In run 4 a grader call took a median of 3.4 s,
-generation 11.8 s (9–19 s) and the LLM verdict 3.0 s. Hence one passage per call, compression to 450 characters,
+<li><b>Latency is LLM-bound and scales with prompt tokens.</b> Retrieval takes ~50 ms. Across runs 4 and final, a grader call took a median of ~3.5 s,
+generation ~12 s (9–21 s) and the LLM verdict ~3 s. Hence one passage per call, compression to 450 characters,
 <code>num_ctx</code> 2048, outputs of 1–100 tokens, and the cheapest checks running first.</li>
 <li><b>The model size limits accuracy more than retrieval does.</b> With the gold passage retrieved for nearly every question,
 most errors are the 3B grader saying “no” to a passage that answers, or the generator misreading one. That is

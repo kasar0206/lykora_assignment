@@ -1,6 +1,26 @@
-# Groundedness review (manual)
+# Groundedness review
 
-For every non-refused answer: split it into factual claims and mark each one S (supported by a cited passage), U (unsupported) or W (contradicted / wrong). Also mark whether the answer is correct against the gold answer. Filled in by hand, not by an LLM.
+For every non-refused answer: split it into factual claims and mark each one S (supported by a cited passage), U (unsupported) or W (contradicted / wrong). Also mark whether the answer is correct against the gold answer.
+
+**Who did this review:** at the author's request, this pass was carried out by Claude Code (the AI
+assistant used for implementation), reading each cited passage in full; the author checked it. It
+covers the final evaluation run (the current `results.jsonl`).
+
+## Summary
+
+| | count |
+|---|---|
+| delivered answers | 9 (of 16 answerable; 4/4 unanswerable refused) |
+| factual claims | 16 |
+| supported by the cited passage (S) | 14 (88%) |
+| unsupported (U) | 0 |
+| wrong / contradicted (W) | 2, both in q10 |
+| answers correct vs gold | 8 yes, 0 partly, 1 no (q10) |
+
+Every claim in 8 of the 9 answers is stated in the passage it cites. The one failure, q10, is a
+wrong answer that passed verification: the grader rejected the gold table chunk (`%V`) and accepted a
+neighbouring chunk of the same table (`%U`, `%W`), and the generator attached the question's
+“ISO 8601” to the wrong directive.
 
 ## q01 (single_passage)
 
@@ -30,9 +50,10 @@ For every non-refused answer: split it into factual claims and mark each one S (
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| By default, Path.unlink() on a path that does not exist raises FileNotFoundError | S | “If missing_ok is false (the default), FileNotFoundError is raised if the path does not exist.” |
+| Passing missing_ok=True avoids the error | S | “If missing_ok is true, FileNotFoundError exceptions will be ignored” |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no
 
 ## q03 (single_passage)
 
@@ -74,15 +95,15 @@ Correct vs gold: ☐ yes ☐ partly ☐ no
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| On Windows, Path.rename() raises FileExistsError if the target exists | S | “On Windows, if target exists, FileExistsError will be raised.” |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no
 
 ## q04 (single_passage)
 
 **Question:** Does dataclasses.replace() call __post_init__ on the new object?
 
-**Answer:** The newly returned object is created by calling the __init__ method of the dataclass, which also ensures that if __post_init__ is present, it is called on the new object.
+**Answer:** The newly returned object created by the `dataclasses.replace()` method calls the `__init__` method of the dataclass, and also ensures that if `__post_init__` is present, it is called as well.
 
 **Gold:** Yes. The new object is created by calling the dataclass's __init__, so __post_init__ is also called if present.
 
@@ -122,9 +143,11 @@ Correct vs gold: ☐ yes ☐ partly ☐ no
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| The object returned by replace() is created by calling the dataclass's __init__ | S | “The newly returned object is created by calling the __init__ method of the dataclass.” The answer's wording (“the object … calls the __init__ method”) is slightly loose. |
+| __post_init__, if present, is also called | S | “This ensures that __post_init__, if present, is also called.” |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no  
+The answer does not open with an explicit “yes”, but states it.
 
 ## q05 (single_passage)
 
@@ -183,9 +206,9 @@ Correct vs gold: ☐ yes ☐ partly ☐ no
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| @dataclass(slots=True) on a class that already defines __slots__ raises TypeError | S | “If __slots__ is already defined in the class, then TypeError is raised.” |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no
 
 ## q06 (single_passage)
 
@@ -247,58 +270,9 @@ Correct vs gold: ☐ yes ☐ partly ☐ no
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| Components missing from the string are taken from the default value 1900-01-01T00:00:00.000 | S | “the default value is `1900-01-01T00:00:00.000`: any components not specified in the format string will be pulled from the default value.” |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
-
-## q07 (single_passage)
-
-**Question:** Why does datetime.strptime() raise an error when I parse '02-29' with no year?
-
-**Answer:** The code snippet provided shows that datetime.strptime() avoids a leap year bug by including the year in the date_string, like '02/29;1984'. If the year is omitted, datetime.strptime() will raise an error.
-
-**Gold:** The default year 1900 is not a leap year, so February 29 is invalid; add a default leap year before parsing.
-
-**Cited passages:**
-
-- `python.datetime.065` datetime.datetime.strptime() (https://docs.python.org/3.14/library/datetime.html#datetime.datetime.strptime)
-
-> datetime.datetime.strptime(date_string, format)
-> 
-> Return a datetime corresponding to date_string, parsed according to
-> format.
-> 
-> If format does not contain microseconds or time zone information, this is equivalent to:
-> 
-> datetime(*(time.strptime(date_string, format)[0:6]))
-> 
-> ValueError is raised if the date_string and format
-> can't be parsed by time.strptime or if it returns a value which isn't a
-> time tuple.  See also strftime-strptime-behavior and
-> datetime.fromisoformat.
-> 
-> Changed in version 3.13:
-> 
-> If format specifies a day of month without a year a
-> DeprecationWarning is now emitted.  This is to avoid a quadrennial
-> leap year bug in code seeking to parse only a month and day as the
-> default year used in absence of one in the format is not a leap year.
-> Such format values may raise an error as of Python 3.15.  The
-> workaround is to always include a year in your format.  If parsing
-> date_string values that do not have a year, explicitly add a year that
-> is a leap year before parsing:
-> 
-> >>> import datetime as dt
-> >>> date_string = "02/29"
-> >>> when = dt.datetime.strptime(f"{date_string};1984", "%m/%d;%Y")  # Avoids leap year bug.
-> >>> when.strftime("%B %d")  # doctest: +SKIP
-> 'February 29'
-
-| claim | S / U / W | note |
-|---|---|---|
-|  |  |  |
-
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no
 
 ## q09 (single_passage)
 
@@ -328,35 +302,44 @@ Correct vs gold: ☐ yes ☐ partly ☐ no
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| FastAPI evaluates path operations in order | S | “Because *path operations* are evaluated in order …” |
+| /users/me must be declared before /users/{user_id} | S | “you need to make sure that the path for `/users/me` is declared before the one for `/users/{user_id}`” |
+| …so that the correct path operation is matched first | S | Paraphrase of “Otherwise, the path for `/users/{user_id}` would match also for `/users/me`”. |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no  
+The answer does not spell out that `{user_id}` would capture the value "me"; the reason (order of evaluation) is given.
 
 ## q10 (table_lookup)
 
 **Question:** Which strftime format directive gives the ISO 8601 week number, and which week is week 01?
 
-**Answer:** The strftime format directive `%V` gives the ISO 8601 week number, and week 01 is the week containing Jan 4.
+**Answer:** The strftime format directive `%U` gives the ISO 8601 week number, and week 01 is when all days in a new year preceding the first Sunday are considered to be in week 0.
 
 **Gold:** %V; Monday is the first day of the week and week 01 is the week containing Jan 4.
 
 **Cited passages:**
 
-- `python.datetime.142` datetime --- Basic date and time types > strftime and strptime behavior > strftime and strptime format codes (https://docs.python.org/3.14/library/datetime.html#strftime-and-strptime-format-codes)
+- `python.datetime.140` datetime --- Basic date and time types > strftime and strptime behavior > strftime and strptime format codes (https://docs.python.org/3.14/library/datetime.html#strftime-and-strptime-format-codes)
 
-> Several additional directives not required by the C89 standard are included for
-> convenience. These parameters all correspond to ISO 8601 date values.
+> The following is a list of all the format codes that the 1989 C standard
+> requires, and these work on all platforms with a standard C implementation.
 > Directive | Meaning | Example | Notes
-> `%G` | ISO 8601 year with century representing the year that contains the greater part of the ISO week (`%V`). | 0001, 0002, ..., 2013, 2014, ..., 9998, 9999 | (8)
-> `%u` | ISO 8601 weekday as a decimal number where 1 is Monday. | 1, 2, ..., 7
-> `%V` | ISO 8601 week as a decimal number with Monday as the first day of the week. Week 01 is the week containing Jan 4. | 01, 02, ..., 53 | (8), (9)
-> `%:z` | UTC offset in the form `±HH:MM[:SS[.ffffff]]` (empty string if the object is naive). | (empty), +00:00, -04:00, +10:30, +06:34:15, -03:07:12.345216 | (6)
+> `%Z` | Time zone name (empty string if the object is naive). | (empty), UTC, GMT | (6)
+> `%j` | Day of the year as a zero-padded decimal number. | 001, 002, ..., 366 | (9)
+> `%U` | Week number of the year (Sunday as the first day of the week) as a zero-padded decimal number. All days in a new year preceding the first Sunday are considered to be in week 0. | 00, 01, ..., 53 | (7), (9)
+> `%W` | Week number of the year (Monday as the first day of the week) as a zero-padded decimal number. All days in a new year preceding the first Monday are considered to be in week 0. | 00, 01, ..., 53 | (7), (9)
+> `%c` | Locale's appropriate date and time representation. | Tue Aug 16 21:30:00 1988 (en_US); Di 16 Aug 21:30:00 1988 (de_DE) | (1)
+> `%x` | Locale's appropriate date representation. | 08/16/88 (None); 08/16/1988 (en_US); 16.08.1988 (de_DE) | (1)
+> `%X` | Locale's appropriate time representation. | 21:30:00 (en_US); 21:30:00 (de_DE) | (1)
+> `%%` | A literal `'%'` character. | %
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| %U gives the ISO 8601 week number | W | The cited passage (`python.datetime.140`) describes %U as “Week number of the year (Sunday as the first day of the week)” and says nothing about ISO 8601. The ISO 8601 week is %V, in `python.datetime.142`, which the grader rejected in this run. |
+| Week 01 is when all days in a new year preceding the first Sunday are considered to be in week 0 | W | Garbles the %U rule, which defines week 0, not week 01. For ISO 8601, week 01 is the week containing Jan 4. |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☐ yes ☐ partly ☒ no  
+Wrong, yet it passed all verification checks: `%U` occurs in the cited passage, “ISO 8601” is in the question and so is exempt from the hard check, word support was 1.0 and the LLM verdict was “supported”. See the report, section 5.
 
 ## q11 (table_lookup)
 
@@ -392,15 +375,16 @@ Correct vs gold: ☐ yes ☐ partly ☐ no
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| %f produces the microsecond as a decimal number | S | “`%f` | Microsecond as a decimal number, zero-padded to 6 digits.” |
+| It is zero-padded to 6 digits | S | same table row |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no
 
 ## q16 (version_dependent)
 
 **Question:** In the pinned Python docs, can Path.with_suffix() accept a single dot '.' as the suffix?
 
-**Answer:** The pinned Python docs indicate that Path.with_suffix() accepts a single dot ('`.`') as a valid suffix, contrary to previous versions where it would raise a ValueError.
+**Answer:** In the pinned Python docs, Path.with_suffix() accepts a single dot ('`.`') as the suffix, and it is considered a valid suffix. However, in previous versions, it would raise a ValueError if a single dot was supplied.
 
 **Gold:** Yes in Python 3.14: a single dot is considered a valid suffix. In previous versions ValueError was raised.
 
@@ -431,7 +415,8 @@ Correct vs gold: ☐ yes ☐ partly ☐ no
 
 | claim | S / U / W | note |
 |---|---|---|
-|  |  |  |
+| In the pinned docs (3.14), Path.with_suffix() accepts a single dot as a valid suffix | S | “Changed in version 3.14: A single dot (".") is considered a valid suffix.” |
+| In previous versions a single dot raised ValueError | S | “In previous versions, ValueError is raised if a single dot is supplied.” |
 
-Correct vs gold: ☐ yes ☐ partly ☐ no
+Correct vs gold: ☒ yes ☐ partly ☐ no
 

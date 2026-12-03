@@ -136,18 +136,31 @@ slower.
 Full run: `results.jsonl`, `docs/eval/summary.md` (per-question table), `docs/eval/traces.jsonl`
 (node-by-node traces). Earlier runs, kept to show what each change did, are in `docs/eval/run*/`.
 
+Final run (the current files):
+
 | | value |
 |---|---|
 | unanswerable questions refused | **4/4** |
-| answerable questions answered | **10/16** (all 10 passed verification; 9 correct, 1 partly correct by my reading, to be confirmed by the manual review) |
-| answerable questions wrongly refused | 6/16: 4 grader false negatives on a retrieved gold passage, 2 multi-document questions |
+| answerable questions answered | **9/16**, all passed verification; **8 correct**, 1 wrong (q10) |
+| claims in delivered answers supported by the cited passage | **14/16** (88%); the 2 wrong claims are both in q10 |
+| answerable questions wrongly refused | 7/16: 4 at the grader (a retrieved passage that answers judged “no”), 2 multi-document, and q07 (see below) |
 | gold passage retrieved (first attempt, top 8 / after the retry) | 15/16 / 16/16 |
-| latency per question, warm model | median **20.0 s**, p95 27.5 s, max 29.4 s |
+| latency per question, warm model | median **17.6 s**, p95 30.2 s, max 39.6 s |
 
-The system prefers refusing to guessing: every wrong refusal is a case where the 3B grader judged a
-retrieved passage as not answering. The report (`docs/report.pdf`, section 5) traces three failures
-through the graph. The groundedness review of the delivered answers is done by hand in
-`docs/eval/groundedness_review.md`.
+The 7 wrongly refused questions break down as:
+
+- q02, q08, q12, q13: the grader judged a retrieved passage that answers as “no”.
+- q14, q15: the multi-document questions.
+- q07: the grader accepted a code example that only hints at the answer; verification rejected the answer, and the regeneration came back empty.
+
+The system prefers refusing to guessing. Its one wrong answer (q10, `%U` instead of `%V` for the ISO week) passed
+verification, and the report (`docs/report.pdf`, section 5) traces it and two refusals through the
+graph. The groundedness review, claim by claim, is in `docs/eval/groundedness_review.md`.
+
+Run-to-run variation: the LLM runs at temperature 0, but Ollama's CPU numerics depend on which
+prompt prefix is cached. As a result, the same grader call can flip between runs. q10's gold chunk was accepted
+in run 4 (correct answer) and rejected in the final run (wrong answer). Single runs of 20 questions
+therefore move by ±1 answer.
 
 How the numbers moved across runs (same 20 questions):
 
@@ -157,6 +170,7 @@ How the numbers moved across runs (same 20 questions):
 | 2 | per-passage grader, widen-only retry, hard/soft verification | 8/16 | 28.5 s |
 | 3 | quote-first generation, calibrated grader layout, citation default | 9/16 | 21.8 s |
 | 4 | compression stemming, quote-safe passage view | 10/16 | 20.0 s |
+| final | same code as run 4, clean re-run | 9/16 (8 correct) | 17.6 s |
 
 The 20 questions were also used to make these choices, so these are development-set numbers, not a
 held-out estimate.
@@ -181,7 +195,7 @@ results.jsonl             produced by evaluate.py
 docs/graph.md             Mermaid rendering of the compiled graph
 docs/retrieval_ablation.md, docs/grader_calibration.md, docs/verifier_calibration.md
                           measurements behind design choices
-docs/eval/                summary, per-question traces, manual groundedness review
+docs/eval/                summary, per-question traces, groundedness review; run*/ = earlier runs
 tests/                    chunking, store, retrieval, graph termination, API contract
 ```
 
@@ -191,7 +205,7 @@ tests/                    chunking, store, retrieval, graph termination, API con
   discussing the design trade-offs.
 - **Claude Code (Claude Opus)**: implementation. It wrote most of the code under my direction:
   chunker, index, retrieval, LangGraph workflow, API, evaluation runner and tests. It also ran the
-  ablation and calibration experiments and drafted this README and the report.
+  ablation and calibration experiments, drafted this README and the report, and, at my request,
+  carried out the claim-by-claim groundedness review (`docs/eval/groundedness_review.md`).
 
-I reviewed the code and the experiment outputs. The manual groundedness review
-(`docs/eval/groundedness_review.md`) is my own work, not an LLM's.
+I reviewed the code, the experiment outputs and the groundedness review.
