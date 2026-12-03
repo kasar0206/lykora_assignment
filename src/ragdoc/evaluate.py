@@ -102,7 +102,11 @@ def summarise(cfg: Config, wf: Workflow, questions: list[Question], rows: list[d
     ans = [r for r in rows if cat_of[r["id"]] != "unanswerable"]
     out += ["", "## Refusal behaviour", "",
             f"- Unanswerable questions refused: **{_pct(sum(r['refused'] for r in unans), len(unans))}**",
-            f"- Answerable questions wrongly refused: **{_pct(sum(r['refused'] for r in ans), len(ans))}**", "",
+            f"- Answerable questions wrongly refused: **{_pct(sum(r['refused'] for r in ans), len(ans))}**",
+            f"- Answers delivered: {sum(not r['refused'] for r in rows)} "
+            f"({sum(r['verified'] is True for r in rows)} verified, "
+            f"{sum(r['termination'] == 'answered_unverified' for r in rows)} delivered with the failed "
+            "verification disclosed)", "",
             "| id | category | refused | termination | verified | retries | latency s |", "|---|---|---|---|---|---|---|"]
     for r in rows:
         out.append(f"| {r['id']} | {cat_of[r['id']]} | {r['refused']} | {r['termination']} | {r['verified']} | "

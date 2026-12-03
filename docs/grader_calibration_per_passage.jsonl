@@ -1,0 +1,60 @@
+{"id": "q01", "cat": "single_passage", "rank": 1, "chunk": "python.pathlib.086", "gold": true, "out": {"answers": true}, "ptok": 258, "prompt_s": 6.31, "wall": 11.12}
+{"id": "q01", "cat": "single_passage", "rank": 2, "chunk": "python.pathlib.104", "gold": false, "out": null, "ptok": 239, "prompt_s": 2.99, "wall": 7.89}
+{"id": "q01", "cat": "single_passage", "rank": 3, "chunk": "python.pathlib.076", "gold": false, "out": null, "ptok": 275, "prompt_s": 4.37, "wall": 8.8}
+{"id": "q02", "cat": "single_passage", "rank": 1, "chunk": "python.pathlib.077", "gold": true, "out": {"answers": false}, "ptok": 268, "prompt_s": 7.38, "wall": 11.05}
+{"id": "q02", "cat": "single_passage", "rank": 2, "chunk": "python.pathlib.086", "gold": false, "out": {"answers": false}, "ptok": 255, "prompt_s": 3.62, "wall": 8.12}
+{"id": "q02", "cat": "single_passage", "rank": 3, "chunk": "python.pathlib.018", "gold": false, "out": {"answers": false}, "ptok": 262, "prompt_s": 4.04, "wall": 7.45}
+{"id": "q03", "cat": "single_passage", "rank": 1, "chunk": "python.pathlib.082", "gold": true, "out": {"answers": true}, "ptok": 249, "prompt_s": 6.26, "wall": 10.46}
+{"id": "q03", "cat": "single_passage", "rank": 2, "chunk": "python.pathlib.083", "gold": false, "out": {"answers": true}, "ptok": 236, "prompt_s": 3.16, "wall": 7.23}
+{"id": "q03", "cat": "single_passage", "rank": 3, "chunk": "python.pathlib.080", "gold": false, "out": {"answers": false}, "ptok": 242, "prompt_s": 3.39, "wall": 7.9}
+{"id": "q04", "cat": "single_passage", "rank": 1, "chunk": "python.dataclasses.016", "gold": true, "out": {"answers": false}, "ptok": 257, "prompt_s": 6.33, "wall": 9.64}
+{"id": "q04", "cat": "single_passage", "rank": 2, "chunk": "python.dataclasses.021", "gold": false, "out": {"answers": false}, "ptok": 264, "prompt_s": 4.38, "wall": 8.76}
+{"id": "q04", "cat": "single_passage", "rank": 3, "chunk": "python.dataclasses.022", "gold": false, "out": {"answers": false}, "ptok": 265, "prompt_s": 4.21, "wall": 7.75}
+{"id": "q05", "cat": "single_passage", "rank": 1, "chunk": "python.dataclasses.005", "gold": true, "out": {"answers": true}, "ptok": 283, "prompt_s": 7.32, "wall": 11.43}
+{"id": "q05", "cat": "single_passage", "rank": 2, "chunk": "python.dataclasses.003", "gold": false, "out": {"answers": false}, "ptok": 269, "prompt_s": 2.07, "wall": 5.81}
+{"id": "q05", "cat": "single_passage", "rank": 3, "chunk": "python.dataclasses.002", "gold": false, "out": null, "ptok": 289, "prompt_s": 2.97, "wall": 7.62}
+{"id": "q06", "cat": "single_passage", "rank": 1, "chunk": "python.datetime.065", "gold": false, "out": {"answers": false}, "ptok": 289, "prompt_s": 7.21, "wall": 11.12}
+{"id": "q06", "cat": "single_passage", "rank": 2, "chunk": "python.datetime.035", "gold": false, "out": {"answers": false}, "ptok": 295, "prompt_s": 5.01, "wall": 9.49}
+{"id": "q06", "cat": "single_passage", "rank": 3, "chunk": "python.datetime.147", "gold": false, "out": {"answers": false}, "ptok": 304, "prompt_s": 5.47, "wall": 8.85}
+{"id": "q07", "cat": "single_passage", "rank": 1, "chunk": "python.datetime.035", "gold": false, "out": {"answers": false}, "ptok": 297, "prompt_s": 7.93, "wall": 12.35}
+{"id": "q07", "cat": "single_passage", "rank": 2, "chunk": "python.datetime.065", "gold": false, "out": {"answers": false}, "ptok": 295, "prompt_s": 4.82, "wall": 8.73}
+{"id": "q07", "cat": "single_passage", "rank": 3, "chunk": "python.datetime.147", "gold": false, "out": {"answers": true}, "ptok": 310, "prompt_s": 6.56, "wall": 10.92}
+{"id": "q08", "cat": "single_passage", "rank": 1, "chunk": "pydantic.strict_mode.000", "gold": true, "out": {"answers": false}, "ptok": 273, "prompt_s": 6.21, "wall": 6.99}
+{"id": "q08", "cat": "single_passage", "rank": 2, "chunk": "pydantic.fields.005", "gold": false, "out": {"answers": false}, "ptok": 231, "prompt_s": 2.67, "wall": 3.41}
+{"id": "q08", "cat": "single_passage", "rank": 3, "chunk": "pydantic.fields.004", "gold": false, "out": {"answers": false}, "ptok": 262, "prompt_s": 3.57, "wall": 4.31}
+{"id": "q09", "cat": "single_passage", "rank": 1, "chunk": "fastapi.path-params.007", "gold": true, "out": {"answers": true}, "ptok": 254, "prompt_s": 6.13, "wall": 6.86}
+{"id": "q09", "cat": "single_passage", "rank": 2, "chunk": "fastapi.body.009", "gold": false, "out": {"answers": false}, "ptok": 269, "prompt_s": 4.02, "wall": 4.71}
+{"id": "q09", "cat": "single_passage", "rank": 3, "chunk": "fastapi.body.008", "gold": false, "out": {"answers": false}, "ptok": 219, "prompt_s": 2.09, "wall": 2.78}
+{"id": "q10", "cat": "table_lookup", "rank": 1, "chunk": "python.datetime.142", "gold": true, "out": {"answers": true}, "ptok": 311, "prompt_s": 7.63, "wall": 8.37}
+{"id": "q10", "cat": "table_lookup", "rank": 2, "chunk": "python.datetime.140", "gold": false, "out": {"answers": true}, "ptok": 328, "prompt_s": 4.6, "wall": 5.36}
+{"id": "q10", "cat": "table_lookup", "rank": 3, "chunk": "python.datetime.143", "gold": false, "out": null, "ptok": 283, "prompt_s": 3.3, "wall": 4.15}
+{"id": "q11", "cat": "table_lookup", "rank": 1, "chunk": "python.datetime.139", "gold": true, "out": {"answers": true}, "ptok": 336, "prompt_s": 8.33, "wall": 9.05}
+{"id": "q11", "cat": "table_lookup", "rank": 2, "chunk": "python.datetime.140", "gold": false, "out": {"answers": false}, "ptok": 323, "prompt_s": 3.22, "wall": 3.95}
+{"id": "q11", "cat": "table_lookup", "rank": 3, "chunk": "python.datetime.146", "gold": false, "out": {"answers": false}, "ptok": 256, "prompt_s": 2.99, "wall": 3.73}
+{"id": "q12", "cat": "table_lookup", "rank": 1, "chunk": "pydantic.migration.007", "gold": true, "out": null, "ptok": 216, "prompt_s": 4.6, "wall": 5.37}
+{"id": "q12", "cat": "table_lookup", "rank": 2, "chunk": "pydantic.migration.010", "gold": false, "out": {"answers": false}, "ptok": 295, "prompt_s": 4.78, "wall": 5.6}
+{"id": "q12", "cat": "table_lookup", "rank": 3, "chunk": "pydantic.migration.009", "gold": false, "out": null, "ptok": 191, "prompt_s": 1.21, "wall": 2.04}
+{"id": "q13", "cat": "table_lookup", "rank": 1, "chunk": "pydantic.migration.030", "gold": false, "out": {"answers": false}, "ptok": 238, "prompt_s": 6.0, "wall": 6.75}
+{"id": "q13", "cat": "table_lookup", "rank": 2, "chunk": "pydantic.migration.029", "gold": true, "out": null, "ptok": 289, "prompt_s": 3.77, "wall": 4.61}
+{"id": "q13", "cat": "table_lookup", "rank": 3, "chunk": "pydantic.migration.028", "gold": false, "out": null, "ptok": 271, "prompt_s": 3.31, "wall": 4.18}
+{"id": "q14", "cat": "multi_document", "rank": 1, "chunk": "fastapi.body.004", "gold": false, "out": {"answers": false}, "ptok": 181, "prompt_s": 3.93, "wall": 4.84}
+{"id": "q14", "cat": "multi_document", "rank": 2, "chunk": "fastapi.body.009", "gold": false, "out": {"answers": false}, "ptok": 287, "prompt_s": 4.51, "wall": 5.21}
+{"id": "q14", "cat": "multi_document", "rank": 3, "chunk": "fastapi.body.000", "gold": true, "out": {"answers": false}, "ptok": 264, "prompt_s": 3.75, "wall": 4.45}
+{"id": "q15", "cat": "multi_document", "rank": 1, "chunk": "pydantic.config.004", "gold": false, "out": {"answers": false}, "ptok": 268, "prompt_s": 6.83, "wall": 7.61}
+{"id": "q15", "cat": "multi_document", "rank": 2, "chunk": "pydantic.migration.014", "gold": false, "out": {"answers": false}, "ptok": 264, "prompt_s": 4.27, "wall": 5.08}
+{"id": "q15", "cat": "multi_document", "rank": 3, "chunk": "pydantic.fields.012", "gold": false, "out": {"answers": false}, "ptok": 289, "prompt_s": 4.81, "wall": 5.56}
+{"id": "q16", "cat": "version_dependent", "rank": 1, "chunk": "python.pathlib.034", "gold": true, "out": {"answers": true}, "ptok": 246, "prompt_s": 5.81, "wall": 6.55}
+{"id": "q16", "cat": "version_dependent", "rank": 2, "chunk": "python.pathlib.021", "gold": false, "out": {"answers": true}, "ptok": 260, "prompt_s": 3.62, "wall": 4.36}
+{"id": "q16", "cat": "version_dependent", "rank": 3, "chunk": "python.pathlib.022", "gold": false, "out": {"answers": true}, "ptok": 267, "prompt_s": 3.83, "wall": 4.59}
+{"id": "q17", "cat": "unanswerable", "rank": 1, "chunk": "fastapi.response-model.006", "gold": false, "out": {"answers": false}, "ptok": 237, "prompt_s": 5.6, "wall": 6.33}
+{"id": "q17", "cat": "unanswerable", "rank": 2, "chunk": "fastapi.handling-errors.003", "gold": false, "out": {"answers": false}, "ptok": 275, "prompt_s": 4.43, "wall": 5.17}
+{"id": "q17", "cat": "unanswerable", "rank": 3, "chunk": "fastapi.response-model.000", "gold": false, "out": {"answers": false}, "ptok": 233, "prompt_s": 3.19, "wall": 4.0}
+{"id": "q18", "cat": "unanswerable", "rank": 1, "chunk": "fastapi.response-model.006", "gold": false, "out": {"answers": false}, "ptok": 247, "prompt_s": 5.69, "wall": 6.5}
+{"id": "q18", "cat": "unanswerable", "rank": 2, "chunk": "fastapi.response-model.008", "gold": false, "out": {"answers": false}, "ptok": 241, "prompt_s": 3.27, "wall": 4.05}
+{"id": "q18", "cat": "unanswerable", "rank": 3, "chunk": "fastapi.query-params-str-validations.002", "gold": false, "out": {"answers": false}, "ptok": 262, "prompt_s": 4.43, "wall": 5.17}
+{"id": "q19", "cat": "unanswerable", "rank": 1, "chunk": "fastapi.handling-errors.008", "gold": false, "out": {"answers": false}, "ptok": 251, "prompt_s": 6.07, "wall": 6.94}
+{"id": "q19", "cat": "unanswerable", "rank": 2, "chunk": "fastapi.query-params-str-validations.004", "gold": false, "out": {"answers": false}, "ptok": 243, "prompt_s": 3.75, "wall": 4.49}
+{"id": "q19", "cat": "unanswerable", "rank": 3, "chunk": "fastapi.path-params.017", "gold": false, "out": {"answers": false}, "ptok": 236, "prompt_s": 3.5, "wall": 4.18}
+{"id": "q20", "cat": "unanswerable", "rank": 1, "chunk": "fastapi.path-params.004", "gold": false, "out": {"answers": false}, "ptok": 236, "prompt_s": 5.46, "wall": 6.2}
+{"id": "q20", "cat": "unanswerable", "rank": 2, "chunk": "fastapi.path-params.002", "gold": false, "out": {"answers": false}, "ptok": 277, "prompt_s": 4.46, "wall": 5.35}
+{"id": "q20", "cat": "unanswerable", "rank": 3, "chunk": "fastapi.handling-errors.005", "gold": false, "out": {"answers": false}, "ptok": 239, "prompt_s": 3.51, "wall": 4.23}

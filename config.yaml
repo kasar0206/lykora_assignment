@@ -12,9 +12,9 @@ llm:
   keep_alive: 1h               # keep the model resident between requests (a cold load costs ~20 s)
   request_timeout_s: 60
   max_tokens:                  # generation caps per task: CPU decoding is ~9 tok/s, so every token is latency
-    grade: 64
-    answer: 128
-    verify: 64
+    grade: 8                   # {"answers": true}
+    answer: 192                # quote + answer + citations
+    verify: 8                  # {"supported": true}
 
 embeddings:
   provider: sentence_transformers
@@ -60,20 +60,21 @@ retrieval:
   mode: hybrid               # dense | bm25 | hybrid
   candidate_depth: 30        # candidates taken from each retriever before fusion
   top_k: 8                   # candidates retrieved per attempt (the `retrieved` list)
-  retained_k: 3              # grading window: passages shown to the grader per attempt, and the most retained
+  retained_k: 3              # grading window: passages judged per attempt (one at a time, best first)
   dense_weight: 1.0
   bm25_weight: 1.0
   rrf_k: 60
   widen_step: 4              # each corrective retry retrieves this many more candidates
-  passage_chars: 700         # per-passage budget in LLM prompts; longer chunks are compressed around the query
+  passage_chars: 450         # per-passage budget in LLM prompts; longer chunks are compressed around the query
   min_dense_score: 0.55      # if no new candidate reaches this similarity, the grader rejects without an LLM call
 
 graph:
-  max_retrieval_retries: 2   # corrective loops (rewrite + widen + re-grade) before refusing
-  max_regenerations: 1       # regenerations after a failed verification before refusing
+  max_retrieval_retries: 1   # corrective loops (deeper retrieval, unseen passages) before refusing
+  max_regenerations: 1       # regenerations after a failed verification before refusing or disclosing
   llm_verify: true           # run the LLM support check after the deterministic checks
+  min_sentence_support: 0.7  # soft check: share of each answer sentence's content words found in its sources
   time_budget_s: 50          # soft deadline: no new corrective loop starts after this
-  min_time_for_retry_s: 15   # ...or when less than this remains (a loop costs ~10-20 s on CPU)
+  min_time_for_retry_s: 12   # ...or when less than this remains (a loop costs ~10-20 s on CPU)
 
 api:
   host: 127.0.0.1

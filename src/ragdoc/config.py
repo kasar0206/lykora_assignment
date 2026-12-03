@@ -85,6 +85,7 @@ class GraphConfig(BaseModel):
     max_retrieval_retries: int = Field(ge=0, le=5)
     max_regenerations: int = Field(ge=0, le=3)
     llm_verify: bool
+    min_sentence_support: float = Field(ge=0, le=1)
     time_budget_s: float = Field(gt=0)
     min_time_for_retry_s: float = Field(ge=0)
 

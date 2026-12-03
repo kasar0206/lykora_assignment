@@ -1,0 +1,36 @@
+{"id": "q01", "label": "correct", "variant": "bool_first", "out": {"supported": false}, "wall": 2.55}
+{"id": "q01", "label": "correct", "variant": "contradiction", "out": {"contradicts": false, "supported": true}, "wall": 2.95}
+{"id": "q01", "label": "wrong", "variant": "bool_first", "out": {"supported": false}, "wall": 2.07}
+{"id": "q01", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 4.35}
+{"id": "q03", "label": "correct", "variant": "bool_first", "out": {"supported": true}, "wall": 3.74}
+{"id": "q03", "label": "correct", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 4.52}
+{"id": "q03", "label": "wrong", "variant": "bool_first", "out": {"supported": true}, "wall": 3.49}
+{"id": "q03", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 3.36}
+{"id": "q07", "label": "correct", "variant": "bool_first", "out": {"supported": true}, "wall": 13.8}
+{"id": "q07", "label": "correct", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 4.3}
+{"id": "q07", "label": "wrong", "variant": "bool_first", "out": {"supported": false}, "wall": 3.65}
+{"id": "q07", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 4.35}
+{"id": "q08", "label": "correct", "variant": "bool_first", "out": {"supported": false}, "wall": 3.04}
+{"id": "q08", "label": "correct", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 3.95}
+{"id": "q08", "label": "wrong", "variant": "bool_first", "out": {"supported": false}, "wall": 2.72}
+{"id": "q08", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 4.99}
+{"id": "q09", "label": "correct", "variant": "bool_first", "out": {"supported": true}, "wall": 11.14}
+{"id": "q09", "label": "correct", "variant": "contradiction", "out": {"contradicts": false, "supported": true}, "wall": 7.38}
+{"id": "q09", "label": "wrong", "variant": "bool_first", "out": {"supported": false}, "wall": 8.15}
+{"id": "q09", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 12.03}
+{"id": "q10", "label": "correct", "variant": "bool_first", "out": {"supported": true}, "wall": 7.01}
+{"id": "q10", "label": "correct", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 8.4}
+{"id": "q10", "label": "wrong", "variant": "bool_first", "out": {"supported": false}, "wall": 10.22}
+{"id": "q10", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 7.8}
+{"id": "q11", "label": "correct", "variant": "bool_first", "out": {"supported": false}, "wall": 6.82}
+{"id": "q11", "label": "correct", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 10.64}
+{"id": "q11", "label": "wrong", "variant": "bool_first", "out": {"supported": false}, "wall": 7.96}
+{"id": "q11", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 8.42}
+{"id": "q13", "label": "correct", "variant": "bool_first", "out": {"supported": true}, "wall": 11.04}
+{"id": "q13", "label": "correct", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 6.64}
+{"id": "q13", "label": "wrong", "variant": "bool_first", "out": {"supported": true}, "wall": 7.06}
+{"id": "q13", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 11.75}
+{"id": "q16", "label": "correct", "variant": "bool_first", "out": {"supported": true}, "wall": 8.39}
+{"id": "q16", "label": "correct", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 9.89}
+{"id": "q16", "label": "wrong", "variant": "bool_first", "out": {"supported": true}, "wall": 11.9}
+{"id": "q16", "label": "wrong", "variant": "contradiction", "out": {"contradicts": true, "supported": false}, "wall": 9.21}

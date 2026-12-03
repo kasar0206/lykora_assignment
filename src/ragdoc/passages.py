@@ -64,12 +64,25 @@ def _units(text: str, kind: str) -> list[tuple[int, str]]:
     return units
 
 
+def _stem(tok: str) -> str:
+    """Crude suffix stripping for plain words, so "called" matches "call" (run 2, q04: the sentence
+    "__post_init__ ... is also called" was dropped by compression). Identifiers are left alone."""
+    if re.search(r"[\d_%]", tok):
+        return tok
+    for suffix in ("ing", "ed", "es", "s"):
+        if tok.endswith(suffix) and len(tok) - len(suffix) >= 3 and not tok.endswith("ss"):
+            tok = tok[: -len(suffix)]
+            break
+    return tok[:-1] if tok.endswith("e") and len(tok) > 3 else tok
+
+
 def _score(unit: str, terms: set[str]) -> float:
     toks = re.findall(r"[a-z0-9_%]+", unit.lower())
     if not toks:
         return 0.0
+    stems = {_stem(t) for t in terms}
     # identifiers, format codes and numbers are more specific than plain words
-    hits = sum(2.0 if re.search(r"[\d_%]", t) else 1.0 for t in set(toks) if t in terms)
+    hits = sum(2.0 if re.search(r"[\d_%]", t) else 1.0 for t in set(toks) if _stem(t) in stems)
     return hits / math.sqrt(len(toks))
 
 
@@ -101,11 +114,16 @@ def compress(text: str, kind: str, terms: set[str], budget: int) -> str:
     return out
 
 
+def llm_view(p: Passage, terms: set[str], budget: int) -> str:
+    """What the LLM reads of a passage: the compressed text with double quotes made single. The model
+    answers in JSON, and copying `("`.`")` from the docs ended its JSON string early (run 3, q16:
+    quote "A single dot (" and an answer cut off and inverted)."""
+    return compress(p["text"], p["kind"], terms, budget).replace('"', "'")
+
+
 def render_context(passages: list[Passage], labels: list[int], terms: set[str], budget: int) -> str:
-    """The shared prompt prefix: numbered passages with their source. Labels stay stable across calls,
-    so a passage keeps its number from grading through generation and verification."""
+    """Numbered passages with their source, for generation and verification."""
     parts = []
     for label, p in zip(labels, passages):
-        parts.append(f"[{label}] {p['doc']} | {p['section']} | {p['version']}\n"
-                     f"{compress(p['text'], p['kind'], terms, budget)}")
+        parts.append(f"[{label}] {p['doc']} | {p['section']} | {p['version']}\n{llm_view(p, terms, budget)}")
     return "\n\n".join(parts)

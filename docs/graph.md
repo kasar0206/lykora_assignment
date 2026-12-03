@@ -14,18 +14,21 @@ graph TD;
 	generate(generate)
 	verify(verify)
 	finish(finish)
+	disclose(disclose)
 	refuse(refuse)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> retrieve;
 	generate --> verify;
 	grade -. &nbsp;sufficient&nbsp; .-> generate;
-	grade -.-> refuse;
+	grade -. &nbsp;exhausted&nbsp; .-> refuse;
 	grade -. &nbsp;retry&nbsp; .-> rewrite;
 	retrieve --> grade;
 	rewrite --> retrieve;
+	verify -. &nbsp;unsupported&nbsp; .-> disclose;
 	verify -. &nbsp;verified&nbsp; .-> finish;
 	verify -. &nbsp;regenerate&nbsp; .-> generate;
-	verify -.-> refuse;
+	verify -. &nbsp;ungrounded&nbsp; .-> refuse;
+	disclose --> __end__;
 	finish --> __end__;
 	refuse --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2

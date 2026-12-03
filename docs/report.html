@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RAG Q&amp;A assistant: design report</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 14mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.2pt; line-height: 1.34; color: #111; }
+  h1 { font-size: 15pt; margin: 0 0 2pt 0; }
+  h2 { font-size: 11.2pt; margin: 9pt 0 3pt 0; border-bottom: 1px solid #999; padding-bottom: 1pt; }
+  h3 { font-size: 9.8pt; margin: 6pt 0 2pt 0; }
+  p { margin: 0 0 4pt 0; }
+  ul { margin: 0 0 4pt 0; padding-left: 14pt; }
+  li { margin: 0 0 1.5pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt 0; font-size: 8.4pt; }
+  th, td { border: 1px solid #bbb; padding: 1.5pt 3.5pt; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.2pt; }
+  pre { background: #f5f5f5; border: 1px solid #ddd; padding: 3pt 5pt; margin: 2pt 0 5pt 0; white-space: pre-wrap; }
+  .meta { color: #444; margin-bottom: 6pt; }
+  .small { font-size: 8.2pt; color: #333; }
+  .two { display: flex; gap: 10pt; } .two > div { flex: 1; }
+  .avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>RAG Q&amp;A assistant over pinned Python documentation: design report</h1>
+<div class="meta">3 December 2026 · code, results and traces in the repository · all numbers measured on a CPU-only
+laptop with Ollama pinned to 4 threads, <code>qwen2.5:3b</code> (Q4_K_M) and <code>bge-small-en-v1.5</code></div>
+
+<h2>1. Architecture</h2>
+<p>Offline ingestion parses the pinned sources (reStructuredText for Python 3.14, Markdown for Pydantic v2.14.4 and
+FastAPI 0.165.0) into structure-aware chunks, embeds them with bge-small, and stores vectors in a flat FAISS
+inner-product index and text, metadata and a BM25 index in SQLite (FTS5). At query time a LangGraph
+<code>StateGraph</code> runs inside a FastAPI service; the LLM is reached only at <code>localhost:11434</code>.</p>
+<pre>retrieve → grade ──sufficient──→ generate → verify ──verified────→ finish        (answered)
+             │  └──retry──→ rewrite → retrieve          ├──regenerate──→ generate
+             │                                           ├──unsupported─→ disclose (answered_unverified)
+             └──exhausted──→ refuse                      └──ungrounded──→ refuse   (refused_unverified)
+refuse ends as retry_limit, refused_no_context (no retries configured) or time_budget</pre>
+<p><b>Why this shape.</b> On this hardware the LLM, not retrieval, is the cost: prompt processing runs at ~35 tokens/s
+and decoding at ~9 tokens/s, so a 900-token prompt costs ~25 s before the first output token. Every design choice
+below trades LLM tokens against reliability, and each was measured rather than assumed.</p>
+<table>
+<tr><th>Rejected alternative</th><th>What was measured</th><th>Replaced by</th></tr>
+<tr><td>Grader judging a window of 3 passages at once</td><td>6/16 answerable judged sufficient on the first attempt;
+15–28 s per call (600–900 prompt tokens)</td><td>One yes/no call per passage, stopping at the first “yes”: 8/16, ~250
+prompt tokens, unanswerable still 4/4 refused (<code>docs/grader_calibration.md</code>)</td></tr>
+<tr><td>LLM query rewrite on retry</td><td>~7 s per loop; the rewrites were paraphrases of the question, so the retry
+retrieved the same passages</td><td>Widen retrieval depth (8 → 12) and grade only passages not judged before; no LLM call</td></tr>
+<tr><td>LLM verifier listing unsupported claims</td><td>Called verbatim-copied sentences unsupported; overran its token
+cap twice; 7 of 9 rejected answers in run 1 were correct</td><td>Deterministic hard check + word support + a one-token
+LLM verdict, each used as far as its measured reliability allows (§4)</td></tr>
+<tr><td>Dense-only retrieval</td><td>Multi-document hit@3 0/2</td><td>Hybrid dense + BM25 with reciprocal rank fusion (§3)</td></tr>
+</table>
+
+<h2>2. State schema and termination</h2>
+<p>The state is a <code>TypedDict</code>. Each node declares the fields it reads and writes (<code>NODE_IO</code> in
+<code>graph.py</code>); a wrapper hands the node only what it reads and raises if it writes anything undeclared, so this
+table is enforced at runtime, and a test checks every field is both written and read.</p>
+<table>
+<tr><th>Field</th><th>Purpose</th><th>Written by</th><th>Read by</th></tr>
+<tr><td>question, deadline</td><td>input; monotonic soft deadline (50 s)</td><td>caller</td><td>retrieve, grade, generate, verify, refuse; routers (deadline)</td></tr>
+<tr><td>depth</td><td>candidates per attempt (8, +4 per retry)</td><td>caller, rewrite</td><td>retrieve, rewrite</td></tr>
+<tr><td>candidates</td><td>this attempt’s ranked passages</td><td>retrieve</td><td>grade</td></tr>
+<tr><td>retrieved</td><td>all chunk ids so far (results field)</td><td>retrieve</td><td>retrieve</td></tr>
+<tr><td>graded</td><td>ids already judged, so a retry sees only new evidence</td><td>grade</td><td>grade, refuse</td></tr>
+<tr><td>sufficient</td><td>the explicit sufficiency decision</td><td>grade</td><td>route_after_grade</td></tr>
+<tr><td>retained</td><td>passages judged to state the answer (results field)</td><td>grade</td><td>generate, verify, refuse</td></tr>
+<tr><td>retrieval_retries</td><td>corrective loops taken (bound: 1, validated ≤ 5)</td><td>rewrite</td><td>rewrite, refuse, route_after_grade</td></tr>
+<tr><td>answer, citations</td><td>answer text; cited chunk ids ⊆ retained</td><td>generate, disclose, refuse</td><td>verify, disclose, route_after_verify</td></tr>
+<tr><td>verdict, issues</td><td>passed / unsupported / ungrounded, and why</td><td>verify</td><td>generate, disclose, refuse, route_after_verify</td></tr>
+<tr><td>regenerations</td><td>regenerations taken (bound: 1, validated ≤ 3)</td><td>generate</td><td>generate, route_after_verify</td></tr>
+<tr><td>termination</td><td>why the run ended</td><td>finish, disclose, refuse</td><td>caller</td></tr>
+<tr><td>trace</td><td>append-only per-node timings and decisions</td><td>every node</td><td>caller (logs, evaluation)</td></tr>
+</table>
+<p><b>Termination is structural.</b> The only cycles are rewrite→retrieve→grade and generate→verify→generate. Each
+increments its own counter, and the routers take a cycle only while that counter is below its configured bound
+<i>and</i> at least 12 s remain before the deadline. Unparseable LLM output counts as “not relevant” or “not
+supported”, never as success. LangGraph’s <code>recursion_limit</code> is set just above the longest possible path
+(10 node steps with the configured bounds) as a backstop. A fuzz test feeds 150 runs of random malformed LLM output and checks that every run ends with one of
+the six labels within the step bound, and that every delivered answer is verified or says plainly that it is not.</p>
+
+<h2>3. Chunking and retrieval</h2>
+<p>The chunker works on document structure first and size second (535 chunks, median 590 characters, max 1,800).
+<b>API entries</b> (<code>.. method::</code> etc.) are one chunk each with the signature on top, and their “Changed in
+version” notes stay inside. <b>Tables</b> are their own chunks; the header row and the introducing paragraph are
+repeated on every part, rows are never cut, and each row is also indexed on its own as a “row view” that points back
+to its table chunk. Everything else splits by heading; code blocks are never cut. Every chunk carries document,
+section path, anchor URL and version.</p>
+<div class="two">
+<div><b>Table</b> <code>python.datetime.142</code> (strftime ISO 8601 directives)
+<pre>Several additional directives not required by
+the C89 standard are included for convenience. ...
+Directive | Meaning | Example | Notes
+`%G` | ISO 8601 year with century ... | (8)
+`%u` | ISO 8601 weekday as a decimal number ...
+`%V` | ISO 8601 week as a decimal number with
+       Monday as the first day of the week. ...</pre></div>
+<div><b>Function</b> <code>python.pathlib.034</code> (<code>PurePath.with_suffix</code>)
+<pre>pathlib.PurePath.with_suffix(suffix)
+Return a new path with the suffix changed. ...
+&gt;&gt;&gt; p.with_suffix('.bz2') ...
+Changed in version 3.14:
+A single dot (".") is considered a valid suffix. In
+previous versions, ValueError is raised if a single
+dot is supplied.</pre></div>
+</div>
+<p>The version note in the second example is what answers the version-dependent question; a fixed-size splitter
+would separate it from the signature it qualifies.</p>
+<table>
+<tr><th>Retrieval (16 answerable questions)</th><th>hit@3</th><th>hit@8</th><th>MRR</th><th>multi-doc hit@3</th><th>table hit@3</th></tr>
+<tr><td>dense, tables only (no row views)</td><td>11/16</td><td>16/16</td><td>0.65</td><td>0/2</td><td>2/4</td></tr>
+<tr><td>dense + row views</td><td>13/16</td><td>16/16</td><td>0.72</td><td>0/2</td><td>4/4</td></tr>
+<tr><td>BM25 + row views</td><td>14/16</td><td>16/16</td><td>0.76</td><td>2/2</td><td>4/4</td></tr>
+<tr><td><b>hybrid (RRF) + row views (used)</b></td><td>13/16</td><td>15/16</td><td><b>0.77</b></td><td>1/2</td><td>4/4</td></tr>
+</table>
+<p>Row views doubled dense table hit@3 (2/4 → 4/4). Hybrid has the best MRR, which matters because the grader stops
+at the first accepted passage. It is not best on every column: BM25 alone wins on hit@3 and multi-document questions.
+The answerable/unanswerable top-1 dense similarity ranges do not overlap (0.79–0.89 vs 0.65–0.73), so a 0.55 floor
+refuses clearly off-topic questions with no LLM call. It is set well below the gap to avoid tuning to 20 questions.
+Long chunks are compressed for the LLM to 450 characters around query terms, sentence by sentence; the evaluation
+reports how often the gold sentence survived that compression.</p>
+
+<h2>4. Grading, verification and what they cost</h2>
+<p><b>Sufficiency grading</b> asks one yes/no question per passage, best-ranked first, at most 3 per attempt, and stops
+at the first “yes”; that passage is the only one handed to the generator. The prompt order is question, task,
+passage, so consecutive passages for one question reuse the KV cache up to the passage. A retry retrieves 12
+candidates and grades only the unseen ones. Cost: median 3.4 s per judged passage (0.8–6.0 s, ~260 prompt tokens).</p>
+<p><b>Generation</b> must return a verbatim quote, then the answer, then citations. The quote is a cheap reasoning
+step for a 3B model, added after run 2 answered “<code>replace()</code> does not call <code>__post_init__</code>” from a
+passage saying that it does.</p>
+<p><b>Verification</b> applies three checks of different reliability, measured on 9 real answers and 9 plausible wrong
+ones (<code>docs/verifier_calibration.md</code>):</p>
+<table>
+<tr><th>Check</th><th>Correct accepted</th><th>Wrong rejected</th><th>Cost</th><th>On failure</th></tr>
+<tr><td>Hard: every identifier, error name, format code (case-sensitive) and version number in the answer occurs
+in the cited passage or its header; the answer is non-empty and cites something</td><td>9/9</td><td>1/9</td><td>~0 s</td>
+<td>regenerate once, then <b>refuse</b></td></tr>
+<tr><td>Soft: content-word support of the weakest sentence ≥ 0.7</td><td>8/9</td><td>4/9</td><td>~0 s</td><td rowspan="2">regenerate
+once, then deliver with “Not verified” disclosed (<code>verified: false</code>)</td></tr>
+<tr><td>Soft: LLM single verdict <code>{"supported": bool}</code></td><td>6/9</td><td>6/9</td><td>~3 s</td></tr>
+</table>
+<p>The hard check catches the failure that matters most for versioned documentation: a name or version recalled from
+memory rather than read from the passage. It never rejected a correct answer, so it is allowed to refuse. The soft checks
+are right about two times in three, so a soft failure is disclosed rather than turned into a refusal. A variant
+asking the LLM separately about contradiction rejected 9/9 wrong answers but accepted only 2/9 correct ones, so it was
+not used. <b>Known gap:</b> the checks test support, not meaning. An answer that negates its passage (run 2:
+“does not call”) or answers only part of the question (§5, q07) can pass both word support and the 3B verdict.</p>
+
+<h2>5. Results</h2>
+<p>20 questions written before the graph: 9 single-passage, 4 table lookups, 2 multi-document, 1 version-dependent and 4
+unanswerable. Each has a gold answer and gold quotes, matched to chunks by normalised substring. The same questions
+guided the tuning below, so these are development-set numbers, not a held-out estimate.</p>
+<div class="two">
+<div>
+<table>
+<tr><th>Run 4 (current <code>results.jsonl</code>)</th><th>value</th></tr>
+<tr><td>unanswerable refused</td><td><b>4/4</b></td></tr>
+<tr><td>answerable answered (all verified)</td><td><b>10/16</b></td></tr>
+<tr><td>gold retrieved, first attempt top 8 / after retry</td><td>15/16 / 16/16</td></tr>
+<tr><td>gold passage retained by the grader</td><td>9/16</td></tr>
+<tr><td>latency median / p95 / max (warm)</td><td><b>20.0</b> / 27.5 / 29.4 s</td></tr>
+<tr><td>terminations</td><td>10 answered, 10 retry_limit</td></tr>
+</table>
+</div>
+<div>
+<table>
+<tr><th>Run</th><th>Change</th><th>Answered</th><th>Median</th></tr>
+<tr><td>1</td><td>window grader, LLM rewrite, claim-list verifier</td><td>0/16</td><td>42.2 s</td></tr>
+<tr><td>2</td><td>per-passage grader, widen-only retry, hard/soft verify</td><td>8/16</td><td>28.5 s</td></tr>
+<tr><td>3</td><td>quote-first answer, calibrated grader layout</td><td>9/16</td><td>21.8 s</td></tr>
+<tr><td>4</td><td>stemmed compression, quote-safe passage view</td><td>10/16</td><td>20.0 s</td></tr>
+</table>
+</div>
+</div>
+<p>All 6 wrong refusals happened at the grader; verification refused nothing in run 4. No unanswerable question
+reached generation. The latency target of a median under 20 s is met only at the boundary (20.0 s). Refusals
+are the slow path, because they take the retry: about 6 grader calls at ~3.4 s each.</p>
+
+<h3>Three failures, traced through the graph</h3>
+<p><b>q02: grader false negative leads to a wrong refusal.</b> <i>“What error does Path.mkdir() raise if a parent directory is
+missing and I didn’t pass parents=True?”</i> <code>retrieve</code> (49 ms) put the gold entry <code>python.pathlib.077</code> at
+rank 1 (dense 0.84). <code>grade</code> showed it with the gold sentence intact (“If parents is false (the default), a missing
+parent raises FileNotFoundError.”, 268 prompt tokens) and the model answered <code>false</code>; the next two passages also
+got <code>false</code> (13.6 s in total). <code>route_after_grade</code> took <code>retry</code> (0 &lt; 1 retries, time left);
+<code>rewrite</code> widened to 12. The three unseen passages were all <code>false</code> (13.1 s), <code>exhausted</code>,
+<code>refuse</code> → <code>retry_limit</code> after 26.8 s. The refusal behaved as designed: it names the 6 sections
+examined. The failure is the 3B judge. A more lenient wording was measured and did not help: gold “yes” went from 7/13 to 6/13,
+and non-gold “yes” from 7/35 to 10/35 (<code>docs/grader_calibration.md</code>, round 3).
+<i>Fix:</i> a stronger grader model, or ask the grader to copy the sentence that answers and accept when that copy
+occurs in the passage. Extraction was the most accurate grader in round 1 but cost ~2× per call; a GPU removes that
+objection.</p>
+<p><b>q07: partly correct answer passes verification.</b> <i>“Why does datetime.strptime() raise an error when I parse '02-29'
+with no year?”</i> The gold passage <code>python.datetime.144</code> (“…the default year of 1900 is not a leap year”) was
+retrieved at rank 4. The grader stops at the first “yes” among 3, and it said yes at rank 2 to <code>python.datetime.065</code>,
+a code example commented “Avoids leap year bug”. Generation quoted the example and answered that including a year avoids
+the error (18.6 s). Verification passed: no unsupported names, word support 0.71 (threshold 0.7), LLM verdict
+<code>true</code> (3.5 s) → <code>answered</code>. Every claim is supported, but it gives the workaround, not the cause that
+was asked for. The checks test <i>support</i>, not <i>completeness</i>. <i>Fix:</i> add “does the answer give what the
+question asks for?” to the one-token verdict (~3 s). The regeneration loop then retries, and the graph needs no new
+edges.</p>
+<p><b>q15: multi-document question meets a one-passage design.</b> <i>“How do I make instances read-only, both for a
+standard-library dataclass and for a Pydantic model?”</i> The first attempt’s top 3 were all Pydantic chunks
+(<code>config.004</code>, <code>migration.014</code>, <code>fields.012</code>), each answering half the question; all three got “no”.
+After <code>rewrite</code> to depth 12 the dataclass gold (<code>python.dataclasses.004</code>) was at rank 10, but a retry
+grades only the next 3 unseen passages (ranks 4–6 of the new list), so it was never shown. The Pydantic gold
+(<code>pydantic.config.001</code>) was not retrieved at all. Result: <code>retry_limit</code> after 16.5 s. Even with a “yes”, the
+generator sees one passage and could answer only half. <i>Fix:</i> split a question that names two libraries into one
+sub-question per document set, and retain one passage per sub-question. That costs a second grading pass and a longer
+generation prompt, roughly +10 s on this CPU, which is why it was left out under the 20 s target.</p>
+<p class="small"><b>Earlier failures fixed along the way</b> (each a single change, verified in the next run): q16 answered
+“does not accept a single dot”. The passage’s <code>("`.`")</code> ended the model’s JSON string early, so passages are now shown with
+single quotes. q04’s answering sentence (“…is also called”) was dropped by compression because “called” ≠ “call”;
+compression now matches word stems. q10’s correct answer cited nothing; one retained passage is now cited by default.</p>
+
+<h3>Groundedness (manual review)</h3>
+<p><i>To be completed by hand from <code>docs/eval/groundedness_review.md</code>: for each of the 10 delivered answers, the
+claims marked supported / unsupported / wrong against the cited passage, and correctness against the gold answer.</i></p>
+
+<h2>6. Running locally: costs and what a GPU would change</h2>
+<ul>
+<li><b>Latency is LLM-bound and scales with prompt tokens.</b> Retrieval takes ~50 ms. In run 4 a grader call took a median of 3.4 s,
+generation 11.8 s (9–19 s) and the LLM verdict 3.0 s. Hence one passage per call, compression to 450 characters,
+<code>num_ctx</code> 2048, outputs of 1–100 tokens, and the cheapest checks running first.</li>
+<li><b>The model size limits accuracy more than retrieval does.</b> With the gold passage retrieved for nearly every question,
+most errors are the 3B grader saying “no” to a passage that answers, or the generator misreading one. That is
+why grading and verification are layered.</li>
+<li><b>Serial service.</b> One CPU model means one query at a time. The API runs the graph in a worker thread behind a
+lock, with a 75 s timeout that returns 504 rather than hanging, and returns 503 when Ollama or the model is missing.</li>
+<li><b>With a GPU</b> (e.g. a 7–8B model on a 16 GB card) prompt processing becomes ~100× faster and decoding ~10×. That
+would allow grading all candidates in one batch instead of stopping at the first, keeping several retained passages for
+multi-document questions, a larger model as grader and verifier (the measured weak links), an LLM query rewrite and an
+entailment-style verifier. All of these are config or prompt changes behind the existing interfaces, not a redesign.</li>
+</ul>
+
+</body>
+</html>

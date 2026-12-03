@@ -20,7 +20,9 @@ _NUMBER = re.compile(r"(?<![\w.])\d+(?:[.:\-T]\d+)+(?![\w])|(?<![\w.])\d{2,}(?![
 
 
 def _clean(term: str) -> str:
-    return term.strip().strip(".,;:!?\"'").removesuffix("()").strip().lower()
+    term = term.strip().strip(".,;:!?\"'").removesuffix("()").strip()
+    # format codes are case-sensitive (%U is not %u); everything else is compared case-insensitively
+    return term if term.startswith("%") else term.lower()
 
 
 def salient_terms(answer: str) -> list[str]:
@@ -41,13 +43,40 @@ def salient_terms(answer: str) -> list[str]:
     return out
 
 
+_WORD = re.compile(r"[a-z0-9_%]+")
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _content_words(text: str, stopwords: frozenset[str]) -> list[str]:
+    return [w for w in _WORD.findall(normalise(text).lower()) if len(w) > 1 and w not in stopwords]
+
+
+def sentence_support(answer: str, sources: list[str], question: str, stopwords: frozenset[str]) -> float:
+    """Lowest, over the answer's sentences, fraction of content words found in the sources or question.
+
+    A cheap, soft signal: a sentence built from words the passages never use is probably not from
+    them. It cannot see negation, so it never decides alone (see graph.verify).
+    """
+    vocab = set(_content_words(" ".join(sources + [question]), stopwords))
+    scores = []
+    for sentence in (s for s in _SENTENCE.split(answer) if s.strip()):
+        words = _content_words(sentence, stopwords)
+        if words:
+            scores.append(sum(w in vocab for w in words) / len(words))
+    return min(scores) if scores else 0.0
+
+
 def unsupported_terms(answer: str, sources: list[str], question: str) -> list[str]:
     """Salient terms of the answer that appear neither in the cited sources nor in the question."""
-    haystack = normalise(" ".join(sources + [question])).lower()
+    exact = normalise(" ".join(sources + [question]))
+    haystack = exact.lower()
     haystack_nospace = haystack.replace(" ", "")
     missing = []
     for term in salient_terms(answer):
-        if term in haystack or term.replace(" ", "") in haystack_nospace:
+        if term.startswith("%"):
+            if term in exact:
+                continue
+        elif term in haystack or term.replace(" ", "") in haystack_nospace:
             continue
         missing.append(term)
     return missing

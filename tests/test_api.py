@@ -48,7 +48,7 @@ def test_answer_has_results_schema_plus_request_id(client_with):
 
 
 def test_refusal_is_200_not_404(client_with):
-    llm = FakeLLM({"grade": {"relevant": [], "sufficient": False, "missing": "cors"}})
+    llm = FakeLLM({"grade": {"answers": False}})
     with client_with(llm) as c:
         r = ask(c, "How do I enable CORS?")
     assert r.status_code == 200 and r.json()["refused"] is True
@@ -97,7 +97,7 @@ def test_timeout_returns_504_with_a_body(client_with, monkeypatch):
 
     def slow(kind):
         time.sleep(1.0)
-        return {"relevant": [], "sufficient": False, "missing": ""}
+        return {"answers": False}
     with client_with(FakeLLM(fn=slow)) as c:
         r = ask(c, "anything")
     assert r.status_code == 504 and r.json()["error"] == "timeout"
