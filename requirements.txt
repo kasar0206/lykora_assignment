@@ -1,0 +1,7 @@
+# Python >= 3.12 required by these pins (numpy 2.5 and scipy 1.18 need 3.12+). Tested on 3.12.10, Windows 11, CPU only.
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2

@@ -1,0 +1,111 @@
+{
+ "collection": {
+  "share": {
+   "no_data": 0.5473,
+   "ok": 0.2613,
+   "outage": 0.1383,
+   "snmp_silent": 0.0375,
+   "degraded": 0.0155
+  },
+  "all_asset_no_data_days": 49,
+  "days": 90,
+  "global_gaps": [
+   [
+    "2026-01-21",
+    "2026-02-16",
+    27
+   ],
+   [
+    "2026-03-02",
+    "2026-03-23",
+    22
+   ]
+  ],
+  "plot": "outputs/plots/c1_collection_state.png"
+ },
+ "outages": {
+  "episodes": 181,
+  "episodes_ge_1h": 57,
+  "median_hours": 0.5,
+  "longest_hours": 79.0,
+  "flapping_share": 0.5082872928176796
+ },
+ "uptime": {
+  "gaps_ge_1h": 19,
+  "continuous": 19,
+  "longest_gap_h": 540.1000458769445
+ },
+ "diurnal": {
+  "peak_hour_ist": 9.0,
+  "trough_hour_ist": 17.25,
+  "amplitude_c": 1.9227940188172035,
+  "itec_case_corr_median": 0.997184310830588,
+  "itec_ma_per_c_median": 25.240414365528455,
+  "pump_temp_within_05": 0.9876575630252101,
+  "pump_temp_excursion_bins": 47,
+  "pump_temp_excursion_assets": [
+   "7a1d09b1"
+  ],
+  "pump_temp_excursion_max": 34.68109890837899,
+  "plot": "outputs/plots/c3_diurnal_ist.png"
+ },
+ "site_event": {
+  "day": "2026-02-19",
+  "assets_sharing": 2,
+  "assets": 2,
+  "median_step_c": -6.699999999999999,
+  "plot": "outputs/plots/c4_case_temperature_step.png"
+ },
+ "pump": {
+  "worst_asset": "7a1d09b1",
+  "eff_change_pct": -28.30576014012509,
+  "current_change_pct": 0.0,
+  "power_change_pct": -28.30576014012508,
+  "assets_eff_drop_gt5": 1,
+  "assets": 2,
+  "plot": "outputs/plots/c5_pump_efficiency.png"
+ },
+ "bias": {
+  "interfaces": 2,
+  "top": "e2493149 STM4-1-4-4",
+  "top_slope_ma_30d": 3.0324436079205515,
+  "top_pct_30d": 7.508152382601111,
+  "top_tx_db_30d": -0.0030025906032986275,
+  "n_rising_gt5pct": 1,
+  "n_rising_flat_tx": 1,
+  "plot": "outputs/plots/c6_sfp_bias_trend.png"
+ },
+ "windows": {
+  "Laser Bias": {
+   "corr_median": -0.36752347455111756,
+   "abs_diff_median": 8.539864974058126,
+   "cday_ratio": 0.9317718788110386,
+   "ports": 2.0
+  },
+  "Laser Temperature": {
+   "corr_median": 0.88870530702509,
+   "abs_diff_median": 0.0,
+   "cday_ratio": 1.0,
+   "ports": 2.0
+  },
+  "Laser Voltage": {
+   "corr_median": -0.22504081868987494,
+   "abs_diff_median": 0.02114207062470541,
+   "cday_ratio": 0.9958731388715805,
+   "ports": 2.0
+  },
+  "Received Power": {
+   "corr_median": 0.3931990280958305,
+   "abs_diff_median": 0.15103217922848167,
+   "cday_ratio": 0.7627554653783792,
+   "ports": 2.0
+  },
+  "Transmit Power": {
+   "corr_median": -0.05774246750581916,
+   "abs_diff_median": 0.05869967769709694,
+   "cday_ratio": 1.0602836946276848,
+   "ports": 2.0
+  }
+ },
+ "windows_plot": "outputs/plots/c7_window_consistency.png"
+}

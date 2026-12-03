@@ -1,0 +1,61 @@
+kind,series,fault,start,placement,pre_existing_alert,detected,delay_h,iforest_detected
+edfa,010147e2,pump power -10 % at same current (ageing step),2026-03-25 12:15:00+00:00,test,False,False,,False
+edfa,010147e2,pump power -10 % at same current (ageing step),2026-02-26 19:15:00+00:00,test,False,True,43.25,False
+edfa,010147e2,pump power -10 % at same current (ageing step),2026-02-27 07:30:00+00:00,test,False,True,31.0,False
+edfa,010147e2,pump power -5 % ramp over 3 days,2026-03-25 02:15:00+00:00,test,False,False,,False
+edfa,010147e2,pump power -5 % ramp over 3 days,2026-02-26 09:30:00+00:00,test,False,False,,False
+edfa,010147e2,pump power -5 % ramp over 3 days,2026-03-24 01:00:00+00:00,test,False,False,,False
+edfa,010147e2,pump current +5 % ramp over 3 days,2026-03-24 13:00:00+00:00,test,False,False,,False
+edfa,010147e2,pump current +5 % ramp over 3 days,2026-02-23 08:00:00+00:00,test,False,True,58.0,False
+edfa,010147e2,pump current +5 % ramp over 3 days,2026-02-21 20:45:00+00:00,test,False,True,58.0,False
+edfa,010147e2,pump temperature +3 °C (TEC fault),2026-02-23 23:45:00+00:00,test,False,True,0.25,False
+edfa,010147e2,pump temperature +3 °C (TEC fault),2026-02-23 20:30:00+00:00,test,False,True,0.25,False
+edfa,010147e2,pump temperature +3 °C (TEC fault),2026-03-24 21:15:00+00:00,test,False,True,0.25,False
+edfa,010147e2,PIN -3 dB (upstream loss),2026-03-25 05:30:00+00:00,test,False,True,0.25,False
+edfa,010147e2,PIN -3 dB (upstream loss),2026-02-21 10:15:00+00:00,test,False,True,0.25,False
+edfa,010147e2,PIN -3 dB (upstream loss),2026-02-25 17:15:00+00:00,test,False,True,0.25,False
+edfa,7a1d09b1,pump power -10 % at same current (ageing step),2026-02-18 10:15:00+00:00,any,False,True,0.5,False
+edfa,7a1d09b1,pump power -10 % at same current (ageing step),2026-02-16 03:45:00+00:00,any,False,True,7.25,False
+edfa,7a1d09b1,pump power -10 % at same current (ageing step),2026-02-18 08:15:00+00:00,any,False,True,0.5,False
+edfa,7a1d09b1,pump power -5 % ramp over 3 days,2026-02-16 02:45:00+00:00,any,False,False,,False
+edfa,7a1d09b1,pump power -5 % ramp over 3 days,2026-02-17 06:15:00+00:00,any,False,False,,False
+edfa,7a1d09b1,pump power -5 % ramp over 3 days,2026-02-18 10:00:00+00:00,any,False,False,,False
+edfa,7a1d09b1,pump current +5 % ramp over 3 days,2026-02-16 17:15:00+00:00,any,False,True,57.75,False
+edfa,7a1d09b1,pump current +5 % ramp over 3 days,2026-02-16 20:15:00+00:00,any,False,True,58.0,False
+edfa,7a1d09b1,pump current +5 % ramp over 3 days,2026-02-16 15:15:00+00:00,any,False,True,57.75,False
+edfa,7a1d09b1,pump temperature +3 °C (TEC fault),2026-02-18 02:15:00+00:00,any,False,True,0.25,False
+edfa,7a1d09b1,pump temperature +3 °C (TEC fault),2026-02-16 13:30:00+00:00,any,False,True,0.25,False
+edfa,7a1d09b1,pump temperature +3 °C (TEC fault),2026-02-18 23:30:00+00:00,any,False,True,0.25,False
+edfa,7a1d09b1,PIN -3 dB (upstream loss),2026-02-17 04:30:00+00:00,any,False,True,0.25,False
+edfa,7a1d09b1,PIN -3 dB (upstream loss),2026-02-17 07:15:00+00:00,any,False,True,0.5,False
+edfa,7a1d09b1,PIN -3 dB (upstream loss),2026-02-17 09:15:00+00:00,any,False,True,0.25,False
+sfp,e2493149 STM4-1-4-3,bias +10 % ramp over 3 days at same Tx,2026-02-17 03:15:00+00:00,test,False,True,44.25,True
+sfp,e2493149 STM4-1-4-3,bias +10 % ramp over 3 days at same Tx,2026-02-17 01:45:00+00:00,test,False,True,45.5,True
+sfp,e2493149 STM4-1-4-3,bias +10 % ramp over 3 days at same Tx,2026-02-16 23:30:00+00:00,test,False,True,43.0,True
+sfp,e2493149 STM4-1-4-3,bias +5 % ramp over 3 days at same Tx,2026-02-18 01:15:00+00:00,test,False,False,,True
+sfp,e2493149 STM4-1-4-3,bias +5 % ramp over 3 days at same Tx,2026-02-17 15:15:00+00:00,test,False,False,,True
+sfp,e2493149 STM4-1-4-3,bias +5 % ramp over 3 days at same Tx,2026-02-17 14:30:00+00:00,test,False,False,,True
+sfp,e2493149 STM4-1-4-3,Tx -1 dB step,2026-02-17 09:30:00+00:00,test,False,True,0.25,True
+sfp,e2493149 STM4-1-4-3,Tx -1 dB step,2026-02-17 05:15:00+00:00,test,False,True,0.25,True
+sfp,e2493149 STM4-1-4-3,Tx -1 dB step,2026-02-16 14:30:00+00:00,test,False,True,0.25,True
+sfp,e2493149 STM4-1-4-3,Rx -2 dB step,2026-02-18 00:45:00+00:00,test,False,True,0.25,True
+sfp,e2493149 STM4-1-4-3,Rx -2 dB step,2026-02-16 21:00:00+00:00,test,False,True,0.25,True
+sfp,e2493149 STM4-1-4-3,Rx -2 dB step,2026-02-16 07:45:00+00:00,test,False,True,3.5,True
+sfp,e2493149 STM4-1-4-3,Rx -0.5 dB step,2026-02-17 17:15:00+00:00,test,False,True,0.75,True
+sfp,e2493149 STM4-1-4-3,Rx -0.5 dB step,2026-02-16 04:45:00+00:00,test,False,True,6.5,True
+sfp,e2493149 STM4-1-4-3,Rx -0.5 dB step,2026-02-17 17:45:00+00:00,test,False,True,0.75,True
+sfp,e2493149 STM4-1-4-4,bias +10 % ramp over 3 days at same Tx,2026-01-05 04:45:00+00:00,any,False,True,19.75,True
+sfp,e2493149 STM4-1-4-4,bias +10 % ramp over 3 days at same Tx,2026-01-02 19:45:00+00:00,any,False,True,42.75,True
+sfp,e2493149 STM4-1-4-4,bias +10 % ramp over 3 days at same Tx,2026-01-02 11:45:00+00:00,any,False,True,42.5,True
+sfp,e2493149 STM4-1-4-4,bias +5 % ramp over 3 days at same Tx,2026-01-04 09:30:00+00:00,any,False,True,39.0,True
+sfp,e2493149 STM4-1-4-4,bias +5 % ramp over 3 days at same Tx,2026-01-02 10:45:00+00:00,any,False,False,,False
+sfp,e2493149 STM4-1-4-4,bias +5 % ramp over 3 days at same Tx,2026-01-02 22:45:00+00:00,any,False,False,,True
+sfp,e2493149 STM4-1-4-4,Tx -1 dB step,2026-01-04 17:30:00+00:00,any,False,True,0.25,True
+sfp,e2493149 STM4-1-4-4,Tx -1 dB step,2026-01-06 21:45:00+00:00,any,False,True,0.25,True
+sfp,e2493149 STM4-1-4-4,Tx -1 dB step,2026-01-04 12:00:00+00:00,any,False,True,0.25,True
+sfp,e2493149 STM4-1-4-4,Rx -2 dB step,2026-01-06 03:15:00+00:00,any,False,True,0.25,True
+sfp,e2493149 STM4-1-4-4,Rx -2 dB step,2026-01-06 15:45:00+00:00,any,False,True,0.25,True
+sfp,e2493149 STM4-1-4-4,Rx -2 dB step,2026-01-06 05:00:00+00:00,any,False,True,0.25,True
+sfp,e2493149 STM4-1-4-4,Rx -0.5 dB step,2026-01-05 06:45:00+00:00,any,False,True,12.5,True
+sfp,e2493149 STM4-1-4-4,Rx -0.5 dB step,2026-01-04 09:15:00+00:00,any,False,True,34.0,True
+sfp,e2493149 STM4-1-4-4,Rx -0.5 dB step,2026-01-04 17:30:00+00:00,any,False,True,25.75,True

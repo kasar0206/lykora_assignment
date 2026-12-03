@@ -1,0 +1,17 @@
+series,model,target,drivers,sigma,threshold_sigma
+010147e2,pump_power|current,pump_power_mw,pump_current_ma,2.0475,4.0
+010147e2,pump_current|conditions,pump_current_ma,"case_temp_c, pout_dbm, pin_dbm",1.672,4.0
+010147e2,pump_temp|setpoint,pump_temp_c,(level),0.25,4.0
+010147e2,pin|level,pin_dbm,(level),0.25,4.0
+7a1d09b1,pump_power|current,pump_power_mw,(level),0.39,4.0
+7a1d09b1,pump_current|conditions,pump_current_ma,"case_temp_c, pout_dbm, pin_dbm",0.668,4.0
+7a1d09b1,pump_temp|setpoint,pump_temp_c,(level),0.25,4.0
+7a1d09b1,pin|level,pin_dbm,(level),0.25,4.0
+e2493149 STM4-1-4-3,bias|temperature,bias_ma,laser_temp_c,0.5039999771118164,4.0
+e2493149 STM4-1-4-3,"tx|bias,temperature",tx_dbm,"bias_ma, laser_temp_c",0.1,4.0
+e2493149 STM4-1-4-3,rx|level,rx_dbm,(level),0.15,4.0
+e2493149 STM4-1-4-3,laser_temp|level,laser_temp_c,(level),2.09654561920166,4.0
+e2493149 STM4-1-4-4,bias|temperature,bias_ma,laser_temp_c,0.5015000152587891,4.0
+e2493149 STM4-1-4-4,"tx|bias,temperature",tx_dbm,"bias_ma, laser_temp_c",0.1,4.0
+e2493149 STM4-1-4-4,rx|level,rx_dbm,(level),0.15,4.0
+e2493149 STM4-1-4-4,laser_temp|level,laser_temp_c,(level),2.1843131366729733,4.0

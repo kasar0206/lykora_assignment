@@ -1,0 +1,56 @@
+{
+ "edfa": {
+  "series": 2,
+  "train_bins": 768,
+  "test_bins": 3139,
+  "train_alert_rate": 0.0,
+  "test_alert_rate": 0.47913348200063716,
+  "events": 3,
+  "events_per_series_per_30d": 2.7524689391525965,
+  "thresholds": {
+   "010147e2": {
+    "pump_power|current": 4.0,
+    "pump_current|conditions": 4.0,
+    "pump_temp|setpoint": 4.0,
+    "pin|level": 4.0
+   },
+   "7a1d09b1": {
+    "pump_power|current": 4.0,
+    "pump_current|conditions": 4.0,
+    "pump_temp|setpoint": 4.0,
+    "pin|level": 4.0
+   }
+  },
+  "plots": [
+   "outputs/plots/d_edfa_010147e2.png",
+   "outputs/plots/d_edfa_7a1d09b1.png"
+  ]
+ },
+ "sfp": {
+  "series": 2,
+  "train_bins": 768,
+  "test_bins": 4455,
+  "train_alert_rate": 0.0,
+  "test_alert_rate": 0.5988776655443322,
+  "events": 7,
+  "events_per_series_per_30d": 4.525252525252525,
+  "thresholds": {
+   "e2493149 STM4-1-4-3": {
+    "bias|temperature": 4.0,
+    "tx|bias,temperature": 4.0,
+    "rx|level": 4.0,
+    "laser_temp|level": 4.0
+   },
+   "e2493149 STM4-1-4-4": {
+    "bias|temperature": 4.0,
+    "tx|bias,temperature": 4.0,
+    "rx|level": 4.0,
+    "laser_temp|level": 4.0
+   }
+  },
+  "plots": [
+   "outputs/plots/d_sfp_e2493149_STM4-1-4-3.png",
+   "outputs/plots/d_sfp_e2493149_STM4-1-4-4.png"
+  ]
+ }
+}

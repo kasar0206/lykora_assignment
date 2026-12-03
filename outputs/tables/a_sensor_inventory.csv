@@ -1,0 +1,58 @@
+type,key,instances,readings,nonnull_frac_median,min,max,distinct_median,distinct_max,class,class_reason
+edfa,EDFA Case Temperature,2,45234.0,0.39093695303992965,28.3,41.8,102.0,104.0,telemetry,physical measurement
+edfa,Input Power (PIN),2,45425.0,0.3927314134034899,0.0,1.7,4.5,5.0,telemetry,physical measurement
+edfa,Output Power (POUT),2,47212.0,0.4081463437677707,7.0,15.0,2.0,2.0,telemetry,physical measurement
+edfa,Pump1 Current,2,44670.0,0.3855869148137667,1.0,176.45598609615337,285.0,568.0,telemetry,physical measurement
+edfa,Pump1 Itec,2,46414.0,0.40130453059628096,1.0,423.5,112.5,113.0,telemetry,physical measurement
+edfa,Pump1 Power,2,46617.0,0.39702095625781353,1.0,156.0,5.0,7.0,telemetry,physical measurement
+edfa,Pump1 Temperature,2,47959.0,0.41189429661093435,24.98635325522578,34.68109890837899,210.5,419.0,telemetry,physical measurement
+edfa,ICMP loss,2,92539.0,0.800200141761582,0.0,100.0,4.0,4.0,network,reachability / management-plane
+edfa,ICMP ping,2,92501.0,0.7998614520379864,0.0,1.0,2.0,2.0,network,reachability / management-plane
+edfa,ICMP response time,2,89442.0,0.7739682261081129,0.0,0.478095,1826.5,1906.0,network,reachability / management-plane
+edfa,SNMP agent availability,2,94971.0,0.8211119979753776,0.0,1.0,2.0,2.0,network,reachability / management-plane
+edfa,Uptime (network),2,96615.0,0.42195653270849354,30598299.0,34349393.0,48307.0,48649.0,network,reachability / management-plane
+edfa,EDFA Address,2,47522.0,0.411236404845039,2.0,255.0,2.0,2.0,config,"identity, index or alarm threshold set by the operator"
+edfa,EDFA Index,2,46450.0,0.40151872978178754,0.0,0.0,1.0,1.0,config,"identity, index or alarm threshold set by the operator"
+edfa,Input Power Threshold (PIN),2,50420.0,0.43589285072401746,-9.0,-9.0,1.0,1.0,config,"identity, index or alarm threshold set by the operator"
+edfa,Output Power Threshold (PIN),2,46593.0,0.4030595091704491,4.0,12.0,1.0,1.0,config,"identity, index or alarm threshold set by the operator"
+edfa,Pump2 Current,2,47372.0,0.40160064326668193,-11.858115351366605,10.39069490638333,186.5,370.0,junk,single-pump amplifier: Pump2 Itec is always 0 and the other Pump2 values are noise around 0
+edfa,Pump2 Itec,2,47771.0,0.41305447645811594,0.0,0.0,1.0,1.0,junk,single-pump amplifier: Pump2 Itec is always 0 and the other Pump2 values are noise around 0
+edfa,Pump2 Power,2,48255.0,0.4139191909191511,-18.755630048355236,7.415983575723316,119.0,235.0,junk,single-pump amplifier: Pump2 Itec is always 0 and the other Pump2 values are noise around 0
+edfa,Pump2 Temperature,2,48908.0,0.42279648700921113,-11.853734109820536,11.655449864029318,234.0,466.0,junk,single-pump amplifier: Pump2 Itec is always 0 and the other Pump2 values are noise around 0
+edfa,Uptime (hardware),2,100716.0,0.43946963460885136,0.0,0.0,1.0,1.0,junk,always 0
+sfp,Current Day: Laser Bias,2,53733.0,0.4643293747816975,-33.89478587671899,86.38415797327391,339.5,627.0,telemetry,physical measurement
+sfp,Current Day: Laser Temperature,2,54343.0,0.46604959832343695,-23.170540068231958,128.4079079083847,389.5,724.0,telemetry,physical measurement
+sfp,Current Day: Laser Voltage,2,54232.0,0.4677086971707999,-3.012009262085881,6.516333648133644,115.0,218.0,telemetry,physical measurement
+sfp,Current Day: Received Power,2,57909.0,0.5021480964023751,-24.020696237200966,8.97781838336397,260.5,479.0,telemetry,physical measurement
+sfp,Current Day: Transmit Power,2,56084.0,0.4798812434509256,-0.5896580002637334,2.649049700170753,586.0,920.0,telemetry,physical measurement
+sfp,Current: Laser Bias,2,56799.0,0.4905169402724415,29.334380702575473,43.400682521398856,80.5,90.0,telemetry,physical measurement
+sfp,Current: Laser Temperature,2,56303.0,0.4881156129933636,3.2928850993309453,115.0301742948899,923.0,1387.0,telemetry,physical measurement
+sfp,Current: Laser Voltage,2,55266.0,0.4788159273489347,3.2622465661168683,3.3535280566541843,309.5,447.0,telemetry,physical measurement
+sfp,Current: Received Power,2,52740.0,0.4483845616486203,-13.26196801151097,-9.763757938128963,367.0,510.0,telemetry,physical measurement
+sfp,Current: Transmit Power,2,51345.0,0.4365700314355571,0.43265617566279824,1.4687756063858968,204.5,368.0,telemetry,physical measurement
+sfp,Previous 15min: Laser Bias,2,52605.0,0.45597275585050645,9.62958809846674,56.893422934333294,467.5,693.0,telemetry,physical measurement
+sfp,Previous 15min: Laser Temperature,2,57049.0,0.4907003143555711,-14.73888545534092,103.4206012896611,483.0,734.0,telemetry,physical measurement
+sfp,Previous 15min: Laser Voltage,2,57065.0,0.4915647921760391,3.238401645945118,3.3405824122789385,139.5,269.0,telemetry,physical measurement
+sfp,Previous 15min: Received Power,2,54696.0,0.47087844917918265,-13.552835205890084,-9.79190594679423,224.5,257.0,telemetry,physical measurement
+sfp,Previous 15min: Transmit Power,2,52255.0,0.4508295494236815,0.6980766841116806,1.4714286143255593,235.5,412.0,telemetry,physical measurement
+sfp,Previous Day: Laser Bias,2,54023.0,0.4687827453719874,20.825266003336125,42.49088464384557,21.5,26.0,telemetry,physical measurement
+sfp,Previous Day: Laser Temperature,2,58121.0,0.4992752357666783,9.01350932549942,85.36663784890695,349.5,632.0,telemetry,physical measurement
+sfp,Previous Day: Laser Voltage,2,54406.0,0.4713849109325882,3.219777927337939,3.3215999603271484,6.0,7.0,telemetry,physical measurement
+sfp,Previous Day: Received Power,2,51756.0,0.44164338106880896,-13.60451858907,-9.77281545355872,563.5,659.0,telemetry,physical measurement
+sfp,Previous Day: Transmit Power,2,54991.0,0.46724589591337756,0.4655939193902558,1.2339400053024292,235.5,461.0,telemetry,physical measurement
+sfp,<port>: Operational Status,14,396770.0,0.4875392944463849,1.0,1.0,1.0,1.0,status,enumerated state flag
+sfp,<port>: Present Status,14,384586.0,0.47168180230527423,1.0,1.0,1.0,1.0,status,enumerated state flag
+sfp,Current Day: Interval Valid,2,56179.0,0.48661369193154036,1.0,1.0,1.0,1.0,status,enumerated state flag
+sfp,Current: Interval Valid,2,56552.0,0.4904208871812784,1.0,1.0,1.0,1.0,status,enumerated state flag
+sfp,Previous 15min: Interval Valid,2,53388.0,0.4629060426126441,1.0,1.0,1.0,1.0,status,enumerated state flag
+sfp,Previous Day: Interval Valid,2,53679.0,0.46515892420537897,1.0,1.0,1.0,1.0,status,enumerated state flag
+sfp,Valid Status,1,28978.0,0.5021655606007684,2.0,2.0,1.0,1.0,status,enumerated state flag
+sfp,ICMP loss,1,42625.0,0.7259517988124345,-309.30837963299024,365.9941082784081,1730.0,1730.0,network,reachability / management-plane
+sfp,ICMP ping,1,42140.0,0.7342996856444289,-1.3321869911918114,2.3605344546433793,4.0,4.0,network,reachability / management-plane
+sfp,ICMP response time,1,41427.0,0.7151065316101991,-0.2699155352329508,0.3847,11452.0,11452.0,network,reachability / management-plane
+sfp,<port>: Interface Number,2,57722.0,0.4987076493188963,103992.90978555978,104014.85009796725,53.0,102.0,config,"identity, index or alarm threshold set by the operator"
+sfp,Current Day: Timestamp,2,52167.0,0.45188613342647577,1767292200.0,1774981800.0,31.5,32.0,config,"epoch start of the reporting window (metadata, not a measurement)"
+sfp,Previous 15min: Timestamp,2,58301.0,0.5054051694027244,1767347100.0,1775006100.0,2336.0,2373.0,config,"epoch start of the reporting window (metadata, not a measurement)"
+sfp,Previous Day: Timestamp,2,56672.0,0.49159098847362903,1767292200.0,1774981800.0,32.0,32.0,config,"epoch start of the reporting window (metadata, not a measurement)"
+sfp,Current: Timestamp,2,52918.0,0.4590202584701362,0.0,0.0,1.0,1.0,junk,always 0 (the Current window has no interval start)
+sfp,UNMAPPED (all),60,1775993.0,0.47676388403772263,-56.0,104004.0,1.0,17.0,junk,id not in the sensor mapping: unknown quantity and unit
